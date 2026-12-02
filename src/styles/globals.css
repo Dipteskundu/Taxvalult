@@ -1,0 +1,114 @@
+@import 'tailwindcss';
+
+/*
+ * TaxVault design tokens (SRS section 4.15 - Modern minimal).
+ * One typeface family (Geist), neutral black/white/grey base, one blue accent,
+ * 1px borders instead of heavy shadows, 8px spacing grid.
+ */
+@theme {
+  /* Colour palette (exact hex values from the SRS) */
+  --color-background: #ffffff;
+  --color-surface: #fafaf9;
+  --color-ink: #0a0a0a;
+  --color-muted: #52525b;
+  --color-border: #e4e4e7;
+  --color-accent: #2d4bdb;
+  --color-accent-hover: #2339b0;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+
+  /* Typography: Geist (self-hosted via next/font in layout.tsx) */
+  --font-sans: var(--font-geist-sans), system-ui, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
+
+  /* Type scale (SRS 4.15) */
+  --text-hero: clamp(3rem, 6vw, 4rem);
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.03em;
+  --text-section: clamp(2rem, 4vw, 2.5rem);
+  --text-section--line-height: 1.15;
+  --text-section--letter-spacing: -0.02em;
+  --text-subheading: 1.375rem;
+  --text-subheading--line-height: 1.3;
+  --text-subheading--letter-spacing: -0.02em;
+
+  /* Radii: 8-12px (SRS FR-UI-04) */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+
+  /* Subtle 150ms transitions (SRS FR-UI-04) */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Base layer: resets and typography defaults */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background: var(--color-background);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* Visible focus rings everywhere (WCAG 2.1 AA / FR-UI-08) */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Respect reduced-motion preferences (SRS FR-UI-04) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Utility classes reused across pages */
+@utility overline {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1.5rem;
+}
+
+/* Subtle grid backdrop used behind the hero product preview */
+@utility grid-backdrop {
+  background-image:
+    linear-gradient(to right, rgb(228 228 231 / 0.5) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(228 228 231 / 0.5) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+}
