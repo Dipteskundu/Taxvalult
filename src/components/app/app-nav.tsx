@@ -39,8 +39,8 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { href: '/app', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/app/cases', label: 'Cases', icon: FolderOpen, phase2: true },
-  { href: '/app/documents', label: 'Documents', icon: FileText, phase2: true },
+  { href: '/app/cases', label: 'Cases', icon: FolderOpen },
+  { href: '/app/documents', label: 'Documents', icon: FileText },
   { href: '/app/ask', label: 'Ask', icon: Sparkles, phase2: true },
   { href: '/app/gap-analysis', label: 'Gap analysis', icon: ListChecks, phase2: true },
   { href: '/app/notices', label: 'Notices', icon: Bell, phase2: true },
