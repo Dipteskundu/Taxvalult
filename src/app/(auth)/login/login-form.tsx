@@ -8,7 +8,7 @@
  *   whether the account exists
  * - redirects to the app after successful sign-in (or to ?next=…)
  */
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
@@ -86,10 +86,13 @@ function LoginForm() {
     }
   }
 
-  // Already signed in -> send straight through
-  if (status === 'authenticated') {
-    router.replace(next);
-  }
+  // Already signed in -> send straight through. Navigation is a side effect,
+  // so it must run in an effect, never during render (React warns otherwise).
+  useEffect(() => {
+    if (status === 'authenticated') {
+      router.replace(next);
+    }
+  }, [status, next, router]);
 
   return (
     <div className="rounded-lg border border-border bg-background p-7 shadow-[0_1px_2px_rgba(10,10,10,0.04)]">
