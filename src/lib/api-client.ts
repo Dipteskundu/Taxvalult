@@ -165,3 +165,71 @@ export const api = {
   delete: <T>(path: string, options?: RequestOptions) =>
     apiFetch<T>(path, { ...options, method: 'DELETE' }),
 };
+
+/**
+ * Multipart upload (FR-DOC-01). Separate from `apiFetch` because the body is
+ * FormData — the browser must set the multipart boundary itself, so no
+ * Content-Type header is added here. Shares the token/refresh behaviour.
+ */
+export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
+  const send = (): Promise<Response> => {
+    const headers: Record<string, string> = {};
+    if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
+    return fetch(`/api/v1${path}`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+      body: form,
+    });
+  };
+
+  let res: Response;
+  try {
+    res = await send();
+  } catch {
+    setWaking(true);
+    throw new ApiError(0, 'network_error', 'Could not reach the server. Check your connection.');
+  }
+
+  if (res.status === 401) {
+    const refreshed = await tryRefresh();
+    if (refreshed) res = await send();
+  }
+
+  const text = await res.text();
+  let payload: unknown = null;
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = null;
+    }
+  }
+
+  if (!res.ok) {
+    const errBody = payload as ApiErrorBody | null;
+    throw new ApiError(
+      res.status,
+      errBody?.error?.code ?? 'unknown_error',
+      errBody?.error?.message ?? `Upload failed (${res.status})`,
+      errBody?.error?.details,
+    );
+  }
+
+  return payload as T;
+}
+
+/**
+ * Resolve a signed file URL (NFR-S-04) into a href the browser can use for
+ * `<img>`/`<iframe>` preview or a download link. `disposition=inline` is for
+ * preview, `attachment` for download.
+ */
+export async function getSignedFileUrl(
+  documentId: string,
+  disposition: 'inline' | 'attachment' = 'attachment',
+): Promise<string> {
+  const data = await api.get<{ path: string }>(
+    `/documents/${documentId}/signed-url?disposition=${disposition}`,
+  );
+  return `/api/v1${data.path}&disposition=${disposition}`;
+}

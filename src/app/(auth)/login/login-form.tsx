@@ -8,13 +8,27 @@
  *   whether the account exists
  * - redirects to the app after successful sign-in (or to ?next=…)
  */
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, User, Shield, UserCheck } from 'lucide-react';
 import { Button, Field, Input, Alert, Skeleton } from '@/components/ui/primitives';
 import { useAuth } from '@/hooks/use-auth';
 import { ApiError } from '@/lib/api-client';
+
+interface DemoAccount {
+  role: string;
+  email: string;
+  password: string;
+  icon: React.ElementType;
+  description: string;
+}
+
+const DEMO_ACCOUNTS: DemoAccount[] = [
+  { role: 'Org Admin', email: 'admin@taxvault.test', password: 'DemoPass123!', icon: Shield, description: 'Full workspace access' },
+  { role: 'Tax Manager', email: 'manager@taxvault.test', password: 'DemoPass123!', icon: UserCheck, description: 'Manage cases & documents' },
+  { role: 'Tax Analyst', email: 'analyst@taxvault.test', password: 'DemoPass123!', icon: User, description: 'View & analyze data' },
+];
 
 export default function LoginPage() {
   return (
@@ -48,6 +62,13 @@ function LoginForm() {
   const [submitting, setSubmitting] = useState(false);
 
   const next = searchParams.get('next') ?? '/app';
+
+  function fillDemoCredentials(demo: typeof DEMO_ACCOUNTS[0]) {
+    setEmail(demo.email);
+    setPassword(demo.password);
+    setFieldErrors({});
+    setError(null);
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -86,10 +107,13 @@ function LoginForm() {
     }
   }
 
-  // Already signed in -> send straight through
-  if (status === 'authenticated') {
-    router.replace(next);
-  }
+  // Already signed in -> send straight through. Navigation is a side effect,
+  // so it must run in an effect, never during render (React warns otherwise).
+  useEffect(() => {
+    if (status === 'authenticated') {
+      router.replace(next);
+    }
+  }, [status, next, router]);
 
   return (
     <div className="rounded-lg border border-border bg-background p-7 shadow-[0_1px_2px_rgba(10,10,10,0.04)]">
@@ -160,6 +184,30 @@ function LoginForm() {
           Sign in
         </Button>
       </form>
+
+      <div className="mt-6 p-4 rounded-lg border border-border bg-muted/30">
+        <p className="text-xs font-medium text-muted uppercase tracking-wider mb-3">Demo accounts (auto-filled)</p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {DEMO_ACCOUNTS.map((demo) => (
+            <Button
+              key={demo.email}
+              type="button"
+              variant="ghost"
+              className="justify-start gap-2 text-left h-auto py-3 px-3 border border-border hover:bg-surface"
+              onClick={() => fillDemoCredentials(demo)}
+            >
+              <demo.icon className="size-4 text-accent" aria-hidden="true" />
+              <div>
+                <div className="font-medium text-sm text-ink">{demo.role}</div>
+                <div className="text-xs text-muted">{demo.description}</div>
+              </div>
+            </Button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-muted text-center">
+          Password for all: <code className="font-mono bg-muted px-1 rounded">DemoPass123!</code>
+        </p>
+      </div>
 
       <p className="mt-6 text-center text-sm text-muted">
         New to TaxVault?{' '}

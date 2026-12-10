@@ -6,7 +6,7 @@
  * - terms & privacy checkbox (required)
  * - creates the workspace and signs the user straight in as Org Admin
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Check, X } from 'lucide-react';
@@ -105,9 +105,13 @@ export default function RegisterPage() {
     }
   }
 
-  if (status === 'authenticated') {
-    router.replace('/app');
-  }
+  // Already signed in -> send straight through. Navigation is a side effect,
+  // so it must run in an effect, never during render (React warns otherwise).
+  useEffect(() => {
+    if (status === 'authenticated') {
+      router.replace('/app');
+    }
+  }, [status, router]);
 
   return (
     <div className="rounded-lg border border-border bg-background p-7 shadow-[0_1px_2px_rgba(10,10,10,0.04)]">

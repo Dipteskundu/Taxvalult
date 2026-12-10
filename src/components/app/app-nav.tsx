@@ -39,10 +39,10 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { href: '/app', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/app/cases', label: 'Cases', icon: FolderOpen, phase2: true },
-  { href: '/app/documents', label: 'Documents', icon: FileText, phase2: true },
-  { href: '/app/ask', label: 'Ask', icon: Sparkles, phase2: true },
-  { href: '/app/gap-analysis', label: 'Gap analysis', icon: ListChecks, phase2: true },
+  { href: '/app/cases', label: 'Cases', icon: FolderOpen },
+  { href: '/app/documents', label: 'Documents', icon: FileText },
+  { href: '/app/ask', label: 'Ask', icon: Sparkles },
+  { href: '/app/gap-analysis', label: 'Gap analysis', icon: ListChecks },
   { href: '/app/notices', label: 'Notices', icon: Bell, phase2: true },
   { href: '/app/admin/users', label: 'People', icon: Users, adminOnly: true },
   { href: '/app/audit-log', label: 'Audit log', icon: ScrollText, adminOnly: true },
@@ -143,11 +143,6 @@ export function AppNav() {
         >
           <item.icon size={17} aria-hidden="true" />
           <span className="flex-1">{item.label}</span>
-          {item.phase2 && (
-            <span className="rounded border border-border bg-background px-1.5 py-px font-mono text-[10px] uppercase tracking-wide text-muted">
-              soon
-            </span>
-          )}
         </Link>
       ))}
     </nav>

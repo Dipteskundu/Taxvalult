@@ -29,17 +29,17 @@ interface StatTile {
   key: keyof DashboardSummary['counts'];
   label: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
-  phase: 1 | 2 | 3;
+  href?: string;
 }
 
 const tiles: StatTile[] = [
-  { key: 'openCases', label: 'Open cases', icon: FolderOpen, phase: 2 },
-  { key: 'upcomingDeadlines', label: 'Upcoming deadlines', icon: CalendarClock, phase: 3 },
-  { key: 'documents', label: 'Documents', icon: FileText, phase: 2 },
-  { key: 'processingFailures', label: 'Processing failures', icon: AlertTriangle, phase: 2 },
-  { key: 'teamMembers', label: 'Team members', icon: Users, phase: 1 },
-  { key: 'activeMembers', label: 'Active members', icon: ShieldCheck, phase: 1 },
-  { key: 'auditEvents', label: 'Audit events', icon: Activity, phase: 1 },
+  { key: 'openCases', label: 'Open cases', icon: FolderOpen, href: '/app/cases' },
+  { key: 'upcomingDeadlines', label: 'Upcoming deadlines', icon: CalendarClock, href: '/app/cases' },
+  { key: 'documents', label: 'Documents', icon: FileText, href: '/app/documents' },
+  { key: 'processingFailures', label: 'Processing failures', icon: AlertTriangle, href: '/app/documents?status=failed' },
+  { key: 'teamMembers', label: 'Team members', icon: Users },
+  { key: 'activeMembers', label: 'Active members', icon: ShieldCheck },
+  { key: 'auditEvents', label: 'Audit events', icon: Activity },
 ];
 
 function formatAction(action: string): string {
@@ -120,24 +120,31 @@ export default function DashboardPage() {
             ))
           : tiles.map((tile) => {
               const value = summary?.counts[tile.key] ?? 0;
-              const isPlaceholder = tile.phase > 1;
-              return (
-                <div
-                  key={tile.key}
-                  className={`rounded-lg border bg-background p-5 ${
-                    isPlaceholder ? 'border-dashed' : 'border-border'
-                  }`}
-                >
+              const content = (
+                <>
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm text-muted">{tile.label}</p>
                     <tile.icon size={16} className="text-muted" aria-hidden="true" />
                   </div>
                   <div className="mt-2.5 flex items-baseline gap-2">
-                    <span className="text-2xl font-semibold text-ink">
-                      {isPlaceholder ? '—' : value}
-                    </span>
-                    {isPlaceholder && <Badge>Phase {tile.phase}</Badge>}
+                    <span className="text-2xl font-semibold text-ink">{value}</span>
+                    {tile.key === 'processingFailures' && value > 0 && (
+                      <Badge tone="danger">Needs attention</Badge>
+                    )}
                   </div>
+                </>
+              );
+              return tile.href ? (
+                <Link
+                  key={tile.key}
+                  href={tile.href}
+                  className="rounded-lg border border-border bg-background p-5 transition-colors duration-150 hover:border-accent/40"
+                >
+                  {content}
+                </Link>
+              ) : (
+                <div key={tile.key} className="rounded-lg border border-border bg-background p-5">
+                  {content}
                 </div>
               );
             })}
@@ -151,21 +158,21 @@ export default function DashboardPage() {
             icon: FolderOpen,
             title: 'New case',
             body: 'Group evidence under a tax type, year and authority.',
-            phase: 2,
+            phase: null,
           },
           {
             href: '/app/documents',
             icon: Upload,
             title: 'Upload documents',
-            body: 'PDF, DOCX and XLSX up to 50 MB. OCR for scans.',
-            phase: 2,
+            body: 'PDF, DOCX, XLSX, CSV, PNG and JPG up to 50 MB.',
+            phase: null,
           },
           {
             href: '/app/ask',
             icon: Sparkles,
             title: 'Ask a question',
             body: 'Get an answer with citations to document and page.',
-            phase: 2,
+            phase: 3,
           },
         ].map((action) => (
           <Link
@@ -175,7 +182,7 @@ export default function DashboardPage() {
           >
             <div className="flex items-start justify-between">
               <action.icon size={20} className="text-accent" aria-hidden="true" />
-              <Badge>Phase {action.phase}</Badge>
+              {action.phase && <Badge>Phase {action.phase}</Badge>}
             </div>
             <h2 className="mt-3 text-sm font-semibold text-ink">{action.title}</h2>
             <p className="mt-1 text-sm text-muted">{action.body}</p>
