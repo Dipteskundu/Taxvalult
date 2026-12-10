@@ -278,3 +278,162 @@ export interface MetaOptions {
     maxFilesPerUpload: number;
   };
 }
+
+/* ---------------------------------------------------------------------------
+ * Notices (FR-NOTICE)
+ * ------------------------------------------------------------------------- */
+
+export type NoticeStatus = 'pending' | 'extracted' | 'confirmed' | 'failed';
+export type NoticeItemType = 'period' | 'topic' | 'document_request' | 'deadline';
+export type ChecklistStatus = 'present' | 'missing' | 'needs_review' | 'not_applicable';
+
+export interface NoticeItem {
+  id: string;
+  noticeId: string;
+  type: NoticeItemType;
+  text: string;
+  confirmed: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NoticeSummary {
+  id: string;
+  caseId: string;
+  title: string;
+  sourceType: string;
+  documentId: string | null;
+  status: NoticeStatus;
+  statusReason: string | null;
+  deadline: string | null;
+  extractedAt: string | null;
+  coverSummary: string | null;
+  itemCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NoticeChecklistRow {
+  id: string;
+  noticeId: string;
+  itemId: string;
+  type: NoticeItemType;
+  text: string;
+  documentId: string | null;
+  documentTitle: string | null;
+  chunkId: string | null;
+  page: number | null;
+  status: ChecklistStatus;
+  assignedTo: string | null;
+  assigneeName: string | null;
+  dueDate: string | null;
+  note: string | null;
+}
+
+export interface NoticeDetailResponse {
+  notice: NoticeSummary & { rawText: string | null };
+  items: NoticeItem[];
+  checklist: NoticeChecklistRow[];
+}
+
+export interface NoticeListResponse {
+  items: NoticeSummary[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface ResponseIndexItem {
+  itemId: string;
+  documentId: string;
+  documentTitle: string;
+  page: number | null;
+  reference: string;
+  status: ChecklistStatus;
+  request: string;
+}
+
+export interface ResponseIndexResponse {
+  noticeId: string;
+  caseId: string;
+  title: string;
+  generatedAt: string;
+  items: ResponseIndexItem[];
+  totalDocuments: number;
+  presentCount: number;
+  missingCount: number;
+  needsReviewCount: number;
+  disclaimer: string;
+}
+
+/* ---------------------------------------------------------------------------
+ * Ask / Q&A (FR-QA)
+ * ------------------------------------------------------------------------- */
+
+export interface AskCitation {
+  passageId: string;
+  documentTitle: string;
+  page: number;
+  quote: string;
+}
+
+export interface AskResponse {
+  question: string;
+  answer: string;
+  citations: AskCitation[];
+  insufficient: boolean;
+  disclaimer: string;
+}
+
+export interface AskRequestInput {
+  q: string;
+  caseId?: string;
+  year?: number;
+  taxType?: string;
+  docType?: string;
+}
+
+/* ---------------------------------------------------------------------------
+ * Gap analysis (FR-GAP)
+ * ------------------------------------------------------------------------- */
+
+export interface GapTemplateItemView {
+  key: string;
+  label: string;
+  terms: string[];
+  required: boolean;
+}
+
+export interface GapTemplateView {
+  id: string | null;
+  name: string;
+  taxType: string;
+  builtin: boolean;
+  items: GapTemplateItemView[];
+}
+
+export interface GapItemResult {
+  key: string;
+  label: string;
+  terms: string[];
+  required: boolean;
+  status: ChecklistStatus;
+  overridden: boolean;
+  matchedDocumentId: string | null;
+  matchedDocumentTitle: string | null;
+  matchedPage: number | null;
+}
+
+export interface GapApplyResponse {
+  caseId: string;
+  caseTitle: string;
+  year: number | null;
+  template: { id: string | null; name: string; taxType: string; builtin: boolean };
+  items: GapItemResult[];
+  completenessScore: number;
+  presentCount: number;
+  missingCount: number;
+  needsReviewCount: number;
+  notApplicableCount: number;
+}
