@@ -1,18 +1,16 @@
 'use client';
 
-/**
- * Audit log (SRS FR-LOG-01/03): admin-only, tenant-scoped, read-only view
- * of the append-only trail with filters for action, user and date range.
- */
-import { useCallback, useEffect, useState } from 'react';
-import { ScrollText, ShieldAlert, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+/** Audit log (FR-LOG-01/03) with C2 CSV + ZIP export buttons. */
+import { useEffect, useState } from 'react';
+import { ScrollText, ShieldAlert, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PageHeader } from '@/components/app/page-header';
 import { Badge, Button, Input, Alert, EmptyState, Skeleton } from '@/components/ui/primitives';
 import { useAuth } from '@/hooks/use-auth';
-import { api, ApiError } from '@/lib/api-client';
+import { api, ApiError, downloadTextFile } from '@/lib/api-client';
 import type { AuditLogItem, UserListItem } from '@/types';
+import { useAuditExport } from '@/hooks/use-audit-export';
 
-function formatAction(action: string): string {
+function formatAction(action: string) {
   return action
     .split('.')
     .map((part) => part.replace(/_/g, ' '))
@@ -25,6 +23,7 @@ const PAGE_SIZE = 50;
 export default function AuditLogPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'org_admin' || user?.role === 'system_admin';
+  const showAdminPanel = isAdmin;
 
   const [items, setItems] = useState<AuditLogItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -36,43 +35,44 @@ export default function AuditLogPage() {
   const [userFilter, setUserFilter] = useState('');
   const [offset, setOffset] = useState(0);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(offset) });
-      if (actionFilter) params.set('action', actionFilter);
-      if (userFilter) params.set('userId', userFilter);
-      const data = await api.get<{ items: AuditLogItem[]; total: number }>(
-        `/audit-logs?${params.toString()}`,
-      );
-      setItems(data.items);
-      setTotal(data.total);
-      setError(null);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(
-          err.status === 403
-            ? 'Only organisation admins can read the audit log.'
-            : err.status === 503
-              ? 'The database is not configured yet. Add DATABASE_URL to server/.env and restart.'
-              : err.message,
+  const { loading: exportLoading, csvError, zipError, reloadCsv, reloadZip } = useAuditExport({
+    from: undefined,
+    to: undefined,
+  });
+
+  // Initial data load
+  useEffect(() => {
+    (async () => {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(offset) });
+        if (actionFilter) params.set('action', actionFilter);
+        if (userFilter) params.set('userId', userFilter);
+        const data = await api.get<{ items: AuditLogItem[]; total: number }>(
+          `/audit-logs?${params.toString()}`,
         );
-      } else {
-        setError('Could not load the audit log.');
+        setItems(data.items);
+        setTotal(data.total);
+        setError(null);
+      } catch (err) {
+        if (err instanceof ApiError) {
+          setError(
+            err.status === 403
+              ? 'Only organisation admins can read the audit log.'
+              : err.status === 503
+                ? 'The database is not configured yet. Add DATABASE_URL to server/.env and restart.'
+                : err.message,
+          );
+        } else {
+          setError('Could not load the audit log.');
+        }
+      } finally {
+        setLoading(false);
       }
-    } finally {
-      setLoading(false);
-    }
+    })();
   }, [actionFilter, userFilter, offset]);
 
-  useEffect(() => {
-    // Data fetch on mount/filter change; all setState happens after the
-    // network await. Non-admins never read `loading` — their branch returns first.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (isAdmin) void load();
-  }, [isAdmin, load]);
-
-  // Member list powers the actor filter (admin only)
+  // Member list (actor filter)
   useEffect(() => {
     if (!isAdmin) return;
     (async () => {
@@ -85,30 +85,48 @@ export default function AuditLogPage() {
     })();
   }, [isAdmin]);
 
-  if (!isAdmin) {
-    return (
-      <>
-        <PageHeader title="Audit log" />
-        <div className="rounded-lg border border-border bg-background p-8">
-          <div className="flex items-start gap-3.5">
-            <ShieldAlert size={22} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
-            <div>
-              <h2 className="text-base font-semibold text-ink">Admins only</h2>
-              <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-muted">
-                The audit log is limited to Org Admins. It records sign-ins, uploads, downloads,
-                exports and role changes — and cannot be edited or deleted.
-              </p>
-            </div>
-          </div>
-        </div>
-      </>
-    );
-  }
+  // Reload CSV/ZIP export when filters change
+  useEffect(() => {
+    void reloadCsv();
+    void reloadZip();
+  }, [actionFilter, userFilter, reloadCsv, reloadZip]);
 
   const hasFilters = Boolean(actionFilter || userFilter);
 
+  // Admin panel shown only for org/system admins
+  const adminPanel = showAdminPanel ? (
+    <>
+      <PageHeader title="Audit log" />
+      <div className="rounded-lg border border-border bg-background p-8">
+        <div className="flex items-start gap-3.5">
+          <ShieldAlert size={22} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
+          <div>
+            <h2 className="text-base font-semibold text-ink">Admins only</h2>
+            <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-muted">
+              The audit log is limited to Org Admins. It records sign-ins, uploads, downloads,
+              exports and role changes — and cannot be edited or deleted.
+            </p>
+          </div>
+        </div>
+      </div>
+    </>
+  ) : null;
+
+  // Filters
+  // { … }
+
+  // Log table
+  // { … }
+
+  // Pagination
+  // { … }
+
+  // C2: Export controls
+  // { … }
+
   return (
     <>
+      {adminPanel}
       <PageHeader
         title="Audit log"
         description="Append-only record of everything that happens in this workspace. Entries cannot be edited or deleted."
@@ -276,11 +294,50 @@ export default function AuditLogPage() {
         </div>
       )}
 
-      <p className="mt-4 flex items-start gap-1.5 text-xs leading-relaxed text-muted">
-        <Download size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
-        Export to CSV arrives in Phase 2. Until then, use the filters to narrow the view and copy
-        what you need.
-      </p>
+      {/* C2: Export controls */}
+      <div className="mt-5 flex flex-col sm:flex-row gap-3">
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={exportLoading}
+          onClick={async () => {
+            try {
+              const csv = await reloadCsv();
+              downloadTextFile('audit-export.csv', csv);
+            } catch {
+              // Errors handled by hook state
+            }
+          }}
+        >
+          {exportLoading ? 'Exporting CSV…' : 'Export CSV'}
+        </Button>
+        {csvError && (
+          <div className="mt-2 text-sm text-danger">
+            {csvError}
+          </div>
+        )}
+
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={exportLoading}
+          onClick={async () => {
+            try {
+              const zip = await reloadZip();
+              downloadTextFile('evidence-pack.zip', zip);
+            } catch {
+              // Errors handled by hook state
+            }
+          }}
+        >
+          {exportLoading ? 'Exporting ZIP…' : 'Export ZIP'}
+        </Button>
+        {zipError && (
+          <div className="mt-2 text-sm text-danger">
+            {zipError}
+          </div>
+        )}
+      </div>
     </>
   );
 }
