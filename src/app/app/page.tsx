@@ -172,7 +172,7 @@ export default function DashboardPage() {
             icon: Sparkles,
             title: 'Ask a question',
             body: 'Get an answer with citations to document and page.',
-            phase: 3,
+            phase: null,
           },
         ].map((action) => (
           <Link

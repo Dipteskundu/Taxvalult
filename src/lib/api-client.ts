@@ -220,6 +220,53 @@ export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
 }
 
 /**
+ * Download a text/CSV export (audit log, gap report, response index).
+ * `apiFetch` parses JSON, so exports go through this raw variant — same
+ * bearer token + one silent refresh-retry as `apiFetch`.
+ */
+export async function apiDownloadText(path: string): Promise<string> {
+  const send = (): Promise<Response> => {
+    const headers: Record<string, string> = {};
+    if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
+    return fetch(`/api/v1${path}`, { headers, credentials: 'include' });
+  };
+
+  let res: Response;
+  try {
+    res = await send();
+  } catch {
+    throw new ApiError(0, 'network_error', 'Could not reach the server. Check your connection.');
+  }
+  if (res.status === 401) {
+    const refreshed = await tryRefresh();
+    if (refreshed) res = await send();
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => null) as ApiErrorBody | null;
+    throw new ApiError(
+      res.status,
+      body?.error?.code ?? 'unknown_error',
+      body?.error?.message ?? `Download failed (${res.status})`,
+      body?.error?.details,
+    );
+  }
+  return res.text();
+}
+
+/** Trigger a browser download for text content produced by an export endpoint. */
+export function downloadTextFile(filename: string, text: string, mime = 'text/csv;charset=utf-8'): void {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+/**
  * Resolve a signed file URL (NFR-S-04) into a href the browser can use for
  * `<img>`/`<iframe>` preview or a download link. `disposition=inline` is for
  * preview, `attachment` for download.

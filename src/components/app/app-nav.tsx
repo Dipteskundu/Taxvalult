@@ -15,7 +15,7 @@ import {
   FileText,
   Sparkles,
   ListChecks,
-  Bell,
+  Mail,
   Users,
   ScrollText,
   UserRound,
@@ -43,7 +43,7 @@ const navItems: NavItem[] = [
   { href: '/app/documents', label: 'Documents', icon: FileText },
   { href: '/app/ask', label: 'Ask', icon: Sparkles },
   { href: '/app/gap-analysis', label: 'Gap analysis', icon: ListChecks },
-  { href: '/app/notices', label: 'Notices', icon: Bell, phase2: true },
+  { href: '/app/notices', label: 'Notices', icon: Mail },
   { href: '/app/admin/users', label: 'People', icon: Users, adminOnly: true },
   { href: '/app/audit-log', label: 'Audit log', icon: ScrollText, adminOnly: true },
 ];
