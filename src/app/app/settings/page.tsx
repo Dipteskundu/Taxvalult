@@ -1,11 +1,17 @@
 'use client';
 
+/**
+ * Notification Preferences (FR-NOTIF-03): configure deadline reminder settings.
+ *
+ * Users can opt in/out of 14-day, 7-day, and 1-day deadline reminder emails.
+ * Preferences are stored per-tenant and per-user.
+ */
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { Badge, Button, Card } from '@/components/ui/primitives';
 import { useAuth } from '@/hooks/use-auth';
-import { motion } from 'framer-motion';
 
 interface NotificationPreference {
   type: 'deadline_14d' | 'deadline_7d' | 'deadline_1d';
@@ -33,30 +39,17 @@ export default function NotificationPreferencesPage() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-lg p-0 sm:p-6"
-    >
-      <h1 className="mb-6 text-xl font-bold">Notification preferences</h1>
-      <p className="mt-1 mb-8 text-sm text-muted">Toggle reminders for upcoming tax deadlines.</p>
+    <div className="p-6 max-w-lg">
+      <h1 className="text-2xl font-bold mb-6">Notification Preferences</h1>
 
       {preferences.map((pref) => (
-        <Card key={pref.type} className="glass hover-lift mb-4 p-4 sm:p-6">
-          <div
-            className="flex items-center justify-between gap-3 btn-press"
-            onClick={() => handleToggle(pref.type)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                handleToggle(pref.type);
-              }
-            }}
-          >
+        <Card key={pref.type} className="mb-4 p-4">
+          <div className="flex items-center justify-between">
             <span className="font-medium">{pref.type.replace('deadline_', ' ')} reminders</span>
-            <Badge tone={pref.enabled ? 'accent' : 'danger'}>
+            <Badge
+              tone={pref.enabled ? 'accent' : 'danger'}
+              
+            >
               {pref.enabled ? 'On' : 'Off'}
             </Badge>
           </div>
@@ -66,11 +59,11 @@ export default function NotificationPreferencesPage() {
       <div className="mt-6">
         <Button
           onClick={() => router.push('/app')}
-          className="btn-press w-full sm:w-auto"
+          className="w-full justify-end"
         >
-          <X size={16} className="mr-2" /> Back to dashboard
+          <X size={16} className="mr-2" /> Close
         </Button>
       </div>
-    </motion.div>
+    </div>
   );
 }

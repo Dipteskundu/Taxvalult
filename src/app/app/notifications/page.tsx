@@ -3,9 +3,9 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Mail } from 'lucide-react';
 import { Badge, Button, Card, EmptyState } from '@/components/ui/primitives';
 import { useAuth } from '@/hooks/use-auth';
-import { motion } from 'framer-motion';
 
 interface Notification {
   id: string;
@@ -21,14 +21,16 @@ export default function NotificationsPage() {
   const router = useRouter();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [filter, setFilter] = useState<'all' | 'unread' | 'read'>('all');
+  const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
     if (!user) return;
     const load = async () => {
       try {
         const res = await fetch('/api/v1/notifications', { credentials: 'include' });
-        const data = (await res.json()) as Notification[];
+        const data = await res.json();
         setNotifications(data);
+        setUnreadCount(data.filter((n: any) => n.status === 'sent').length);
       } catch {
         // ignore
       }
@@ -51,14 +53,10 @@ export default function NotificationsPage() {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-2xl p-0 sm:p-6"
-    >
-      <h1 className="mb-4 text-xl font-bold">Notifications</h1>
+    <div className="p-6">
+      <h1 className="text-2xl font-bold mb-4">Notifications</h1>
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="flex gap-2 mb-4">
         <Button
           onClick={() => setFilter('all')}
           className={filter === 'all' ? 'border-b border-accent text-accent' : 'border-b'}
@@ -85,46 +83,20 @@ export default function NotificationsPage() {
             description={filter === 'unread' ? 'No unread notifications' : 'No read notifications'}
           />
         : (
-          <Card className="glass hover-lift p-3 sm:p-4">
-            <div className="space-y-3 lg:hidden">
-              {displayed.map((n) => (
-                <article key={n.id} className="rounded-lg border border-border bg-background p-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <Link
-                      href={`/app/notifications/${n.id}/read`}
-                      className="min-w-0 break-words text-sm font-medium text-ink hover:text-accent"
-                    >
-                      {n.title}
-                    </Link>
-                    <Badge
-                      tone={n.status === 'sent' ? 'accent' : n.status === 'read' ? 'success' : 'danger'}
-                    >
-                      {statusLabel(n.status)}
-                    </Badge>
-                  </div>
-                  <p className="mt-2 text-xs capitalize text-muted">
-                    {n.type.replace('deadline_', ' ').replace('_', ' ')}
-                  </p>
-                  <p className="mt-1 break-words text-sm text-ink">{n.message}</p>
-                  <time className="mt-2 block text-xs text-muted">
-                    {new Date(n.createdAt).toLocaleDateString()}
-                  </time>
-                </article>
-              ))}
-            </div>
-            <div className="hidden overflow-x-auto lg:block">
+          <Card className="p-4">
+            <div className="overflow-x-auto">
               <table className="w-full border border-border">
                 <thead>
-                  <tr className="border-b border-border bg-surface/50">
+                  <tr className="border-b border-border">
                     <th className="text-left py-2 text-sm font-medium text-muted">Type</th>
                     <th className="text-left py-2 text-sm font-medium text-muted">Title</th>
                     <th className="text-left py-2 text-sm font-medium text-muted">Status</th>
                     <th className="text-right py-2 text-sm font-medium text-muted">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody>
                   {displayed.map((n) => (
-                    <tr key={n.id} className="transition-colors duration-150 hover:bg-surface/60">
+                    <tr key={n.id} className="border-b border-border hover:bg-surface">
                       <td className="py-2 text-sm">
                         {n.type.replace('deadline_', ' ').replace('_', ' ')}
                       </td>
@@ -156,12 +128,12 @@ export default function NotificationsPage() {
 
       <div className="mt-6">
         <Button
-          onClick={() => router.push('/app')}
-          className="btn-press w-full sm:w-auto"
+          onClick={() => router.push('/api/v1/notifications')}
+          className="justify-end"
         >
-          Back to dashboard
+          View API data
         </Button>
       </div>
-    </motion.div>
+    </div>
   );
 }

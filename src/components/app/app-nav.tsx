@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
+  Bell,
   FolderOpen,
   FileText,
   Sparkles,
@@ -166,9 +167,13 @@ export function AppNav({ collapsed = false }: { collapsed?: boolean }) {
     </nav>
   );
 
-  const expandedNav = (
-    <nav aria-label="Application" className="flex flex-1 flex-col gap-1 px-3 py-4">
-      {visibleItems.map((item) => (
+  const sidebarInner = (
+    <>
+      <div className="flex h-16 items-center border-b border-border px-4">
+        <Logo href="/app" size={26} />        <NotificationBell />
+      </div>
+      {nav}
+      <div className="border-t border-border p-3">
         <Link
           key={item.href}
           href={item.href}
@@ -247,7 +252,7 @@ export function AppNav({ collapsed = false }: { collapsed?: boolean }) {
         >
           {drawerOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
-        <Logo href="/app" size={26} />
+        <Logo href="/app" size={26} />        <NotificationBell />
         <UserMenu
           ref={mobileMenuRef}
           buttonRef={mobileMenuButtonRef}
@@ -391,5 +396,41 @@ const UserMenu = forwardRef<
     </div>
   );
 });
+
+
+/** Notification bell with unread count (FR-NOTIF-01). */
+function NotificationBell() {
+  const { user } = useAuth();
+  if (!user) return null;
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await fetch('/api/v1/notifications', {
+          headers: {},
+          credentials: 'include',
+        });
+        const data = await res.json();
+        setUnread(data.filter((n: any) => n.status === 'sent').length);
+      } catch {
+        // ignore
+      }
+    };
+    load();
+  }, [user]);
+  return (
+    <button
+      className="relative inline-flex size-10 items-center justify-center rounded-md border border-border"
+      aria-label={unread > 0 ? 'Notifications, ' + unread + ' unread' : 'Notifications'}
+    >
+      <Bell size={20} aria-hidden="true" />
+      {unread > 0 && (
+        <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-[10px] font-semibold text-white">
+          {unread > 9 ? '9+' : unread}
+        </span>
+      )}
+    </button>
+  );
+}
 
 export default AppNav;
