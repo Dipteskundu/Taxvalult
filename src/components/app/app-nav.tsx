@@ -1,11 +1,5 @@
 'use client';
 
-/**
- * Signed-in navigation (SRS FR-WEB-03): role-based left sidebar with
- * Dashboard, Cases, Documents, Ask, Gap analysis, Notices; org admins also
- * get People and Audit log. Includes a user menu with profile and sign out.
- * Collapses into a hamburger drawer on small screens.
- */
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -59,20 +53,21 @@ const roleLabels: Record<UserRole, string> = {
   external_auditor: 'External auditor',
 };
 
-export function AppNav() {
+export function AppNav({ collapsed = false }: { collapsed?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarMenuOpen, setSidebarMenuOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const sidebarMenuRef = useRef<HTMLDivElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const sidebarMenuButtonRef = useRef<HTMLButtonElement>(null);
 
   const isAdmin = user ? ADMIN_ROLES.includes(user.role) : false;
   const visibleItems = navItems.filter((item) => !item.adminOnly || isAdmin);
 
-  // Browser-tab titles for the signed-in area (client pages cannot export
-  // metadata; /app is noindexed so this is UX, not SEO).
   useEffect(() => {
     const titles: Record<string, string> = {
       '/app': 'Dashboard',
@@ -93,24 +88,25 @@ export function AppNav() {
     document.title = `${titles[match]} | TaxVault`;
   }, [pathname]);
 
-  // Close drawer/menu on route change (adjust-during-render pattern)
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
     setDrawerOpen(false);
-    setMenuOpen(false);
+    setMobileMenuOpen(false);
+    setSidebarMenuOpen(false);
   }
 
-  // Close the user menu on outside click / Escape
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!mobileMenuOpen) return;
     const onClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(e.target as Node)) {
+        setMobileMenuOpen(false);
+      }
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
+        setMobileMenuOpen(false);
+        mobileMenuButtonRef.current?.focus();
       }
     };
     document.addEventListener('mousedown', onClick);
@@ -119,7 +115,28 @@ export function AppNav() {
       document.removeEventListener('mousedown', onClick);
       document.removeEventListener('keydown', onKey);
     };
-  }, [menuOpen]);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    if (!sidebarMenuOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (sidebarMenuRef.current && !sidebarMenuRef.current.contains(e.target as Node)) {
+        setSidebarMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSidebarMenuOpen(false);
+        sidebarMenuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [sidebarMenuOpen]);
 
   async function onLogout() {
     await logout();
@@ -129,21 +146,22 @@ export function AppNav() {
   const isActive = (href: string) =>
     href === '/app' ? pathname === '/app' : pathname.startsWith(href);
 
-  const nav = (
-    <nav aria-label="Application" className="flex flex-1 flex-col gap-1 px-3 py-4">
+  // Desktop sidebar navigation collapses to icons while the brand stays in its header.
+  const condensedNav = (
+    <nav aria-label="Application" className="flex flex-1 flex-col gap-1 px-1 py-4">
       {visibleItems.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={isActive(item.href) ? 'page' : undefined}
-          className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
+          className={`flex flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2 transition-colors duration-200 ${
             isActive(item.href)
-              ? 'bg-accent/10 text-accent'
+              ? 'bg-accent/10 text-accent border border-accent/20'
               : 'text-muted hover:bg-surface hover:text-ink'
           }`}
+          aria-label={item.label}
         >
-          <item.icon size={17} aria-hidden="true" />
-          <span className="flex-1">{item.label}</span>
+          <item.icon size={16} aria-hidden="true" />
         </Link>
       ))}
     </nav>
@@ -157,24 +175,73 @@ export function AppNav() {
       {nav}
       <div className="border-t border-border p-3">
         <Link
-          href="/app/profile"
-          className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
-            isActive('/app/profile')
-              ? 'bg-accent/10 text-accent'
+          key={item.href}
+          href={item.href}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+          className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${
+            isActive(item.href)
+              ? 'bg-accent/10 text-accent border border-accent/20'
               : 'text-muted hover:bg-surface hover:text-ink'
           }`}
         >
-          <UserRound size={17} aria-hidden="true" />
-          Profile
+          <item.icon size={17} aria-hidden="true" />
+          <span className="flex-1">{item.label}</span>
         </Link>
+      ))}
+    </nav>
+  );
+
+  const condensedProfile = (
+    <div className="border-t border-border p-2 flex items-center justify-center">
+      <Link
+        href="/app/profile"
+        className={`inline-flex size-10 items-center justify-center rounded-lg transition-colors duration-200 ${
+          isActive('/app/profile')
+            ? 'bg-accent/10 text-accent border border-accent/20'
+            : 'text-muted hover:bg-surface hover:text-ink'
+        }`}
+        aria-label="Profile"
+      >
+        <UserRound size={17} aria-hidden="true" />
+      </Link>
+    </div>
+  );
+
+  const expandedProfile = (
+    <Link
+      href="/app/profile"
+      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${
+        isActive('/app/profile')
+          ? 'bg-accent/10 text-accent border border-accent/20'
+          : 'text-muted hover:bg-surface hover:text-ink'
+      }`}
+    >
+      <UserRound size={17} aria-hidden="true" />
+      Profile
+    </Link>
+  );
+
+  // Mobile drawer — always full content
+  const drawerSidebar = (
+    <>
+      {condensedNav}
+      <div className="border-t border-border p-3">{expandedProfile}</div>
+    </>
+  );
+
+  // Desktop aside — nav and profile controls adapt to the collapsed width.
+  const desktopSidebar = (
+    <>
+      {collapsed ? condensedNav : expandedNav}
+      <div className="border-t border-border p-3">
+        {collapsed ? condensedProfile : expandedProfile}
       </div>
     </>
   );
 
   return (
     <>
-      {/* Top bar (mobile) */}
-      <div className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 lg:hidden">
+      <div className="sticky top-0 z-50 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface/90 px-3 backdrop-blur-xl sm:px-4 lg:hidden">
         <button
           type="button"
           className="inline-flex size-10 items-center justify-center rounded-md border border-border"
@@ -187,31 +254,49 @@ export function AppNav() {
         </button>
         <Logo href="/app" size={26} />        <NotificationBell />
         <UserMenu
-          ref={menuRef}
-          buttonRef={menuButtonRef}
-          open={menuOpen}
-          setOpen={setMenuOpen}
+          ref={mobileMenuRef}
+          buttonRef={mobileMenuButtonRef}
+          open={mobileMenuOpen}
+          setOpen={setMobileMenuOpen}
           onLogout={onLogout}
+          compact
         />
       </div>
 
-      {/* Mobile drawer */}
       {drawerOpen && (
-        <div id="app-drawer" className="border-b border-border bg-background lg:hidden">
-          {sidebarInner}
+        <div
+          id="app-drawer"
+          className="relative z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-surface/90 backdrop-blur-xl lg:hidden"
+        >
+          {drawerSidebar}
         </div>
       )}
 
-      {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-background lg:flex">
-        {sidebarInner}
+      <aside
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-surface/90 backdrop-blur-xl lg:flex transition-all duration-300 ${
+          collapsed ? 'w-16' : 'w-60'
+        }`}
+      >
+        <div
+          className={`flex h-16 shrink-0 items-center border-b border-border ${
+            collapsed ? 'justify-center px-2' : 'px-5'
+          }`}
+        >
+          <Logo
+            href="/app"
+            size={26}
+            className={collapsed ? '[&>span>span]:hidden' : ''}
+          />
+        </div>
+        {desktopSidebar}
         <div className="mt-auto border-t border-border p-3">
           <UserMenu
-            ref={menuRef}
-            buttonRef={menuButtonRef}
-            open={menuOpen}
-            setOpen={setMenuOpen}
+            ref={sidebarMenuRef}
+            buttonRef={sidebarMenuButtonRef}
+            open={sidebarMenuOpen}
+            setOpen={setSidebarMenuOpen}
             onLogout={onLogout}
+            collapsed={collapsed}
           />
         </div>
       </aside>
@@ -219,7 +304,6 @@ export function AppNav() {
   );
 }
 
-/** User menu: avatar button → name, role, profile link, sign out. */
 const UserMenu = forwardRef<
   HTMLDivElement,
   {
@@ -227,8 +311,10 @@ const UserMenu = forwardRef<
     open: boolean;
     setOpen: (open: boolean) => void;
     onLogout: () => void;
+    collapsed?: boolean;
+    compact?: boolean;
   }
->(function UserMenu({ buttonRef, open, setOpen, onLogout }, ref) {
+>(function UserMenu({ buttonRef, open, setOpen, onLogout, collapsed = false, compact = false }, ref) {
   const { user } = useAuth();
   if (!user) return null;
 
@@ -244,7 +330,12 @@ const UserMenu = forwardRef<
       <button
         ref={buttonRef}
         type="button"
-        className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors duration-150 hover:bg-surface"
+        className={`flex items-center rounded-xl text-left transition-colors duration-150 hover:bg-surface ${
+          collapsed || compact
+            ? 'size-10 justify-center sm:h-auto sm:w-auto sm:justify-start sm:gap-2.5 sm:px-2.5 sm:py-2'
+            : 'w-full gap-2.5 px-2.5 py-2'
+        }`}
+        aria-label={collapsed || compact ? `${user.name}, open account menu` : undefined}
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen(!open)}
@@ -252,17 +343,29 @@ const UserMenu = forwardRef<
         <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent/10 text-xs font-semibold text-accent">
           {initials}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-ink">{user.name}</span>
-          <span className="block truncate text-xs text-muted">{roleLabels[user.role]}</span>
-        </span>
-        <ChevronDown size={14} className="shrink-0 text-muted" aria-hidden="true" />
+        {!collapsed && (
+          <>
+            <span className={`min-w-0 flex-1 ${compact ? 'hidden sm:block' : ''}`}>
+              <span className="block truncate text-sm font-medium text-ink">{user.name}</span>
+              <span className="block truncate text-xs text-muted">{roleLabels[user.role]}</span>
+            </span>
+            <ChevronDown
+              size={14}
+              className={`shrink-0 text-muted ${compact ? 'hidden sm:block' : ''}`}
+              aria-hidden="true"
+            />
+          </>
+        )}
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute bottom-full left-0 mb-1 w-full overflow-hidden rounded-md border border-border bg-background shadow-[0_8px_24px_-8px_rgba(10,10,10,0.18)] lg:top-full lg:mb-0 lg:mt-1"
+          className={`absolute z-50 overflow-hidden rounded-xl border border-border bg-white text-left shadow-[0_8px_24px_-8px_rgba(10,10,10,0.18)] dark:bg-slate-900 ${
+            collapsed
+              ? 'bottom-0 left-full ml-2 w-64'
+              : 'right-0 top-full mt-2 w-64 lg:bottom-full lg:left-0 lg:right-auto lg:top-auto lg:mb-2 lg:mt-0 lg:w-full'
+          }`}
         >
           <div className="border-b border-border px-3 py-2.5">
             <p className="truncate text-sm font-medium text-ink">{user.name}</p>
@@ -274,7 +377,7 @@ const UserMenu = forwardRef<
           <Link
             href="/app/profile"
             role="menuitem"
-            className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-ink transition-colors duration-150 hover:bg-surface"
+            className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-ink transition-colors duration-150 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <UserRound size={15} aria-hidden="true" />
             Profile settings
@@ -283,7 +386,7 @@ const UserMenu = forwardRef<
             type="button"
             role="menuitem"
             onClick={onLogout}
-            className="flex w-full items-center gap-2.5 border-t border-border px-3 py-2.5 text-left text-sm text-danger transition-colors duration-150 hover:bg-surface"
+            className="flex w-full items-center gap-2.5 border-t border-border px-3 py-2.5 text-left text-sm text-danger transition-colors duration-150 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <LogOut size={15} aria-hidden="true" />
             Sign out

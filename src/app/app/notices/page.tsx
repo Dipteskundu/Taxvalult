@@ -1,10 +1,5 @@
 'use client';
 
-/**
- * Notices (FR-NOTICE-01): list audit notices for a case and intake new ones
- * by pasting the notice text or picking an uploaded document. Extraction,
- * review and the response checklist live on the notice detail screen.
- */
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -21,6 +16,7 @@ import {
   noticeStatusLabel,
   useNoticeList,
 } from '@/hooks/use-notices';
+import { motion } from 'framer-motion';
 
 const statusTone: Record<string, 'accent' | 'warning' | 'success' | 'danger'> = {
   pending: 'warning',
@@ -77,8 +73,12 @@ export default function NoticesPage() {
         description="Capture an audit notice, extract the requests with AI assistance, and track the response from intake to submission."
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
-        <div>
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start"
+      >
+        <div className="min-w-0">
           <div className="mb-4 flex max-w-xs flex-wrap items-end gap-3">
             <div className="min-w-52 flex-1">
               <label htmlFor="notice-case-filter" className="block text-xs font-medium text-muted">
@@ -102,19 +102,19 @@ export default function NoticesPage() {
 
           {error && (
             <div className="mb-4">
-              <Alert tone="error">{error}</Alert>
+              <Alert tone="error" className="glass">{error}</Alert>
             </div>
           )}
 
-          <div className="overflow-hidden rounded-lg border border-border bg-background">
+          <div className="overflow-hidden rounded-xl border border-border bg-background glass">
             {loading ? (
-              <div className="space-y-3 p-5">
+              <div className="space-y-3 p-6">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <Skeleton key={i} className="h-10 w-full" />
                 ))}
               </div>
             ) : (data?.items.length ?? 0) === 0 ? (
-              <div className="p-6">
+              <div className="p-8">
                 <EmptyState
                   icon={<Mail size={26} />}
                   title="No notices yet"
@@ -125,27 +125,32 @@ export default function NoticesPage() {
               <ul className="divide-y divide-border">
                 {(data?.items ?? []).map((notice) => (
                   <li key={notice.id}>
-                    <Link
-                      href={`/app/notices/${notice.id}`}
-                      className="flex items-center gap-4 px-5 py-4 transition-colors duration-150 hover:bg-surface"
+                    <motion.div
+                      whileHover={{ backgroundColor: 'rgba(255, 92, 0, 0.04)' }}
+                      className="transition-colors duration-150"
                     >
-                      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/5 text-accent">
-                        <Mail size={16} aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-ink">{notice.title}</span>
-                        <span className="mt-0.5 block text-xs text-muted">
-                          {notice.itemCount} extracted item{notice.itemCount === 1 ? '' : 's'}
-                          {notice.deadline
-                            ? ` · deadline ${new Date(notice.deadline).toLocaleDateString()}`
-                            : ''}
+                      <Link
+                        href={`/app/notices/${notice.id}`}
+                        className="flex items-start gap-3 px-4 py-4 sm:items-center sm:gap-4 sm:px-6"
+                      >
+                        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/5 text-accent">
+                          <Mail size={16} aria-hidden="true" />
                         </span>
-                      </span>
-                      <Badge tone={statusTone[notice.status] ?? 'neutral'}>
-                        {noticeStatusLabel(notice.status)}
-                      </Badge>
-                      <ArrowRight size={15} className="shrink-0 text-muted" aria-hidden="true" />
-                    </Link>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium text-ink">{notice.title}</span>
+                          <span className="mt-0.5 block text-xs text-muted">
+                            {notice.itemCount} extracted item{notice.itemCount === 1 ? '' : 's'}
+                            {notice.deadline
+                              ? ` · deadline ${new Date(notice.deadline).toLocaleDateString()}`
+                              : ''}
+                          </span>
+                        </span>
+                        <Badge tone={statusTone[notice.status] ?? 'neutral'}>
+                          {noticeStatusLabel(notice.status)}
+                        </Badge>
+                        <ArrowRight size={15} className="shrink-0 text-muted" aria-hidden="true" />
+                      </Link>
+                    </motion.div>
                   </li>
                 ))}
               </ul>
@@ -153,7 +158,7 @@ export default function NoticesPage() {
           </div>
         </div>
 
-        <Card>
+        <Card className="min-w-0 glass hover-lift p-6">
           <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
             <Plus size={18} className="text-accent" aria-hidden="true" />
             Add a notice
@@ -164,7 +169,7 @@ export default function NoticesPage() {
           </p>
 
           <form onSubmit={onCreate} noValidate className="mt-5 space-y-4">
-            {createError && <Alert tone="error">{createError}</Alert>}
+            {createError && <Alert tone="error" className="glass">{createError}</Alert>}
 
             <Field id="notice-case" label="Case">
               <Select id="notice-case" value={caseId} onChange={(e) => setCaseId(e.target.value)} required>
@@ -215,7 +220,7 @@ export default function NoticesPage() {
                   required
                   rows={10}
                   placeholder="Paste the full notice text here…"
-                  className="w-full rounded-md border border-border bg-background px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-muted/70 transition-colors duration-150 focus:border-accent"
+                  className="w-full rounded-md border border-border bg-background px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-muted/70 transition-colors duration-150 focus:border-accent focus:ring-1 focus:ring-accent"
                 />
               </Field>
             ) : (
@@ -242,12 +247,12 @@ export default function NoticesPage() {
               </Field>
             )}
 
-            <Button type="submit" className="w-full" loading={creating}>
+            <Button type="submit" className="w-full btn-press" loading={creating}>
               Save notice
             </Button>
           </form>
         </Card>
-      </div>
+      </motion.div>
     </>
   );
 }

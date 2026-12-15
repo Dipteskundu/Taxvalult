@@ -1,16 +1,12 @@
-import type { Metadata } from 'next';
+'use client';
+
 import Link from 'next/link';
 import { Target, Users, Sparkles, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/primitives';
+import { Card } from '@/components/ui/primitives';
+import { motion } from 'framer-motion';
 
-export const metadata: Metadata = {
-  title: 'About',
-  description:
-    'Why TaxVault exists: tax audit evidence should be organised, searchable and verifiable — not buried in shared drives.',
-  alternates: { canonical: '/about' },
-};
-
-const values = [
+export const values = [
   {
     icon: Target,
     title: 'Evidence over opinion',
@@ -46,8 +42,11 @@ const timeline = [
 export default function AboutPage() {
   return (
     <div className="container-page py-16 lg:py-24">
-      {/* Hero */}
-      <div className="max-w-3xl">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-3xl mb-16"
+      >
         <p className="overline">About TaxVault</p>
         <h1 className="mt-3 text-section font-semibold text-ink">
           Tax audit evidence should be organised, searchable and verifiable.
@@ -58,22 +57,37 @@ export default function AboutPage() {
           email threads and filing cabinets. TaxVault puts it in one vault, makes it answerable
           with citations and shows you what is missing before the deadline does.
         </p>
-      </div>
+      </motion.div>
 
-      {/* Values */}
-      <div className="mt-14 grid gap-5 md:grid-cols-3">
-        {values.map((item) => (
-          <div key={item.title} className="rounded-lg border border-border bg-background p-6">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="mt-14 grid gap-5 md:grid-cols-3"
+      >
+        {values.map((item, i) => (
+          <motion.div
+            key={item.title}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 + i * 0.08 }}
+            whileHover={{ y: -6 }}
+            className="rounded-xl border border-border bg-background p-6 hover-lift glass"
+          >
             <item.icon size={20} className="text-accent" aria-hidden="true" />
             <h2 className="mt-3.5 text-base font-semibold text-ink">{item.title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
-      {/* What it is / is not */}
-      <div className="mt-16 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-lg border border-border bg-surface p-6">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="mt-16 grid gap-6 lg:grid-cols-2"
+      >
+        <Card className="p-6 hover-lift glass">
           <h2 className="text-base font-semibold text-ink">What TaxVault is</h2>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
             <li>— A secure, multi-tenant vault for tax audit documents.</li>
@@ -81,8 +95,8 @@ export default function AboutPage() {
             <li>— A checklist that shows Present, Missing and Needs review at a glance.</li>
             <li>— An append-only record of who touched what, and when.</li>
           </ul>
-        </div>
-        <div className="rounded-lg border border-border bg-background p-6">
+        </Card>
+        <Card className="p-6 hover-lift glass">
           <h2 className="text-base font-semibold text-ink">What TaxVault is not</h2>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
             <li>— Not a source of legal or tax advice.</li>
@@ -90,43 +104,60 @@ export default function AboutPage() {
             <li>— Not trained on your documents — answers come only from retrieval.</li>
             <li>— Not a general document manager; it is built for audit evidence.</li>
           </ul>
-        </div>
-      </div>
+        </Card>
+      </motion.div>
 
-      {/* Roadmap */}
-      <div className="mt-16">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3 }}
+        className="mt-16"
+      >
         <h2 className="text-subheading font-semibold text-ink">How we are building it</h2>
         <div className="mt-5 grid gap-4 md:grid-cols-3">
-          {timeline.map((item) => (
-            <div key={item.phase} className="rounded-lg border border-border bg-background p-5">
+          {timeline.map((item, i) => (
+            <motion.div
+              key={item.phase}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.35 + i * 0.08 }}
+              whileHover={{ y: -4 }}
+              className="rounded-xl border border-border bg-background p-5 hover-lift glass"
+            >
               <p className="text-sm font-semibold text-accent">{item.phase}</p>
               <p className="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
-            </div>
+            </motion.div>
           ))}
         </div>
         <p className="mt-4 text-xs text-muted">
           This demonstration uses synthetic (fictional) data only.
         </p>
-      </div>
+      </motion.div>
 
-      {/* CTA */}
-      <div className="mt-16 rounded-lg border border-border bg-surface px-6 py-10 text-center">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+        className="mt-16 rounded-xl border border-border bg-surface p-8 sm:p-12 text-center hover-lift glass"
+      >
         <h2 className="text-subheading font-semibold text-ink">See it for yourself</h2>
         <p className="mx-auto mt-2 max-w-lg text-sm text-muted">
           Create a workspace and explore TaxVault with demo data — no credit card required.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link href="/register">
-            <Button>
+            <Button className="btn-press">
               Get started free
               <ArrowRight size={16} aria-hidden="true" />
             </Button>
           </Link>
           <Link href="/contact">
-            <Button variant="secondary">Contact us</Button>
+            <Button variant="secondary" className="btn-press">
+              Contact us
+            </Button>
           </Link>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

@@ -287,9 +287,9 @@ function DocumentDetail({ documentId }: { documentId: string }) {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
         {/* Left: preview / file */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card>
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-sm font-semibold text-ink">File</h2>
@@ -394,7 +394,7 @@ function DocumentDetail({ documentId }: { documentId: string }) {
         </div>
 
         {/* Right: cases, versions */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {/* Linked cases */}
           <Card>
             <div className="flex items-center gap-2">

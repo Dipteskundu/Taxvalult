@@ -1,22 +1,26 @@
 'use client';
 
-/** Reset password (SRS FR-WEB-12): token from the email + new password. */
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import { Button, Field, Input, Alert, Skeleton } from '@/components/ui/primitives';
 import { api, ApiError } from '@/lib/api-client';
+import { motion } from 'framer-motion';
 
 export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-lg border border-border bg-background p-7">
-          <Skeleton className="h-7 w-52" />
-          <Skeleton className="mt-6 h-11 w-full" />
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="rounded-xl border border-border bg-surface p-8 sm:p-12 text-center glass"
+        >
+          <Skeleton className="mx-auto h-8 w-32" />
           <Skeleton className="mt-4 h-11 w-full" />
-        </div>
+          <Skeleton className="mt-4 h-11 w-full" />
+        </motion.div>
       }
     >
       <ResetPasswordForm />
@@ -74,7 +78,11 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="rounded-lg border border-border bg-background p-7">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="rounded-xl border border-border bg-surface p-8 sm:p-12 glass"
+      >
         <h1 className="text-subheading font-semibold text-ink">Missing reset token</h1>
         <p className="mt-2 text-sm text-muted">
           This page needs a reset link. Request a new one from the sign-in page.
@@ -82,13 +90,17 @@ function ResetPasswordForm() {
         <Link href="/forgot-password" className="mt-5 inline-block">
           <Button>Request a reset link</Button>
         </Link>
-      </div>
+      </motion.div>
     );
   }
 
   if (done) {
     return (
-      <div className="rounded-lg border border-border bg-background p-7 text-center">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="rounded-xl border border-border bg-surface p-8 sm:p-12 text-center glass"
+      >
         <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-success/10">
           <CheckCircle2 size={22} className="text-success" aria-hidden="true" />
         </div>
@@ -97,12 +109,16 @@ function ResetPasswordForm() {
         <Link href="/login" className="mt-6 inline-block">
           <Button>Sign in</Button>
         </Link>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-border bg-background p-7 shadow-[0_1px_2px_rgba(10,10,10,0.04)]">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="rounded-xl border border-border bg-surface p-8 sm:p-12 glass hover-lift"
+    >
       <h1 className="text-subheading font-semibold text-ink">Choose a new password</h1>
       <p className="mt-1.5 text-sm text-muted">
         Your other sessions will be signed out after the change.
@@ -154,6 +170,6 @@ function ResetPasswordForm() {
           Update password
         </Button>
       </form>
-    </div>
+    </motion.div>
   );
 }

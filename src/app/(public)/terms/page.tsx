@@ -1,11 +1,6 @@
-import type { Metadata } from 'next';
+'use client';
 
-export const metadata: Metadata = {
-  title: 'Terms of Use',
-  description:
-    'The terms that govern use of TaxVault, including acceptable use, demo data and disclaimers.',
-  alternates: { canonical: '/terms' },
-};
+import { motion } from 'framer-motion';
 
 const sections = [
   {
@@ -72,7 +67,11 @@ const sections = [
 export default function TermsPage() {
   return (
     <div className="container-page py-16 lg:py-24">
-      <div className="max-w-3xl">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-3xl mb-12"
+      >
         <p className="overline">Legal</p>
         <h1 className="mt-3 text-section font-semibold text-ink">Terms of Use</h1>
         <p className="mt-3 text-sm text-muted">Last updated: December 2026</p>
@@ -80,11 +79,22 @@ export default function TermsPage() {
           These terms govern your use of TaxVault. Please read them — they include important
           disclaimers about AI output and demo data.
         </p>
-      </div>
+      </motion.div>
 
-      <div className="mt-12 max-w-3xl space-y-9">
-        {sections.map((section) => (
-          <section key={section.heading}>
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="mt-12 max-w-3xl space-y-9"
+      >
+        {sections.map((section, i) => (
+          <motion.section
+            key={section.heading}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 + i * 0.08 }}
+            className="glass p-6 hover-lift rounded-xl border border-border"
+          >
             <h2 className="text-subheading font-semibold text-ink">{section.heading}</h2>
             <div className="mt-3 space-y-2.5">
               {section.body.map((paragraph) => (
@@ -93,9 +103,9 @@ export default function TermsPage() {
                 </p>
               ))}
             </div>
-          </section>
+          </motion.section>
         ))}
-      </div>
+      </motion.div>
     </div>
   );
 }

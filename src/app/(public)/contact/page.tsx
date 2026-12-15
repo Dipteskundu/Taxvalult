@@ -1,31 +1,45 @@
-import type { Metadata } from 'next';
-import { ContactDetails, ContactForm } from '@/components/contact/contact-form';
+'use client';
 
-export const metadata: Metadata = {
-  title: 'Contact',
-  description:
-    'Get in touch with the TaxVault team — questions, feedback, enterprise pricing or security enquiries.',
-  alternates: { canonical: '/contact' },
-};
+import { ContactDetails, ContactForm } from '@/components/contact/contact-form';
+import { Card } from '@/components/ui/primitives';
+import { motion } from 'framer-motion';
 
 export default function ContactPage() {
   return (
     <div className="container-page py-16 lg:py-24">
-      <div className="max-w-2xl">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-2xl mb-12"
+      >
         <p className="overline">Contact</p>
         <h1 className="mt-3 text-section font-semibold text-ink">Talk to the TaxVault team</h1>
         <p className="mt-4 text-base leading-relaxed text-muted">
           Questions about features, pricing or security? Send us a message and we will get back to
           you within two business days.
         </p>
-      </div>
+      </motion.div>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-start">
-        <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
-          <ContactForm />
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="mt-12 grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-start"
+      >
+        <div className="rounded-xl border border-border bg-surface p-8 sm:p-12 hover-lift glass">
+          <Card>
+            <ContactForm />
+          </Card>
         </div>
-        <ContactDetails />
-      </div>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="space-y-4"
+        >
+          <ContactDetails />
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

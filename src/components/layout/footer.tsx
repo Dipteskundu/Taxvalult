@@ -3,7 +3,6 @@ import { Mail } from 'lucide-react';
 import { Logo } from './logo';
 import { footerColumns, site } from '@/config/site';
 
-/** Brand glyphs drawn inline — lucide v1 no longer ships brand icons. */
 function GitHubIcon() {
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
@@ -20,12 +19,6 @@ function LinkedInIcon() {
   );
 }
 
-/**
- * Shared footer (SRS FR-WEB-04): logo and tagline; Product / Company / Legal
- * link columns; contact email; social placeholders; dynamic copyright year;
- * the standing note that TaxVault is not legal or tax advice and that the
- * demo uses synthetic data.
- */
 export function Footer() {
   const year = new Date().getFullYear();
 
@@ -33,7 +26,6 @@ export function Footer() {
     <footer className="border-t border-border bg-surface">
       <div className="container-page py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
-          {/* Brand */}
           <div className="lg:col-span-2">
             <Logo href="/" />
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">{site.tagline}</p>
@@ -48,21 +40,20 @@ export function Footer() {
               <a
                 href="#"
                 aria-label="TaxVault on GitHub (placeholder)"
-                className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-background text-muted transition-colors duration-150 hover:text-ink"
+                className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-background text-muted transition-colors duration-150 hover:text-ink hover:bg-accent hover:text-white"
               >
                 <GitHubIcon />
               </a>
               <a
                 href="#"
                 aria-label="TaxVault on LinkedIn (placeholder)"
-                className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-background text-muted transition-colors duration-150 hover:text-ink"
+                className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-background text-muted transition-colors duration-150 hover:text-ink hover:bg-accent hover:text-white"
               >
                 <LinkedInIcon />
               </a>
             </div>
           </div>
 
-          {/* Link columns */}
           {footerColumns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
               <h3 className="text-sm font-semibold text-ink">{column.title}</h3>
@@ -82,7 +73,6 @@ export function Footer() {
           ))}
         </div>
 
-        {/* Standing notices (SRS 2.7) */}
         <div className="mt-12 space-y-1.5 border-t border-border pt-8 text-xs leading-relaxed text-muted">
           <p>
             © {year} TaxVault. All rights reserved.

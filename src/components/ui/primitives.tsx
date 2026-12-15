@@ -13,20 +13,22 @@ import {
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 
 /* ---------------------------------------------------------------------------
- * Button (SRS FR-UI-03: primary, secondary, ghost variants)
+ * Button (primary solid orange, secondary glass, ghost, danger)
  * ------------------------------------------------------------------------- */
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    'bg-accent text-white hover:bg-accent-hover active:bg-accent-hover disabled:bg-accent/50',
+    'bg-accent text-white hover:bg-accent-hover active:bg-accent-hover disabled:bg-accent/50 shadow-sm hover:shadow-accent/20',
   secondary:
-    'bg-background text-ink border border-border hover:border-ink/30 hover:bg-surface disabled:opacity-50',
-  ghost: 'bg-transparent text-muted hover:text-ink hover:bg-surface disabled:opacity-50',
+    'glass text-ink hover:border-accent/40 hover:bg-surface disabled:opacity-50',
+  ghost:
+    'bg-transparent text-muted hover:text-ink hover:bg-surface disabled:opacity-50',
   danger: 'bg-danger text-white hover:opacity-90 disabled:opacity-50',
 };
 
@@ -53,7 +55,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 disabled:cursor-not-allowed ${buttonVariants[variant]} ${buttonSizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-md font-medium btn-press transition-colors duration-150 disabled:cursor-not-allowed ${buttonVariants[variant]} ${buttonSizes[size]} ${className}`}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...props}
@@ -70,7 +72,7 @@ export function Button({
 }
 
 /* ---------------------------------------------------------------------------
- * Input + Label + Field (labelled form controls, FR-UI-08)
+ * Input + Label + Field (glass fill, orange focus ring)
  * ------------------------------------------------------------------------- */
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
@@ -81,7 +83,7 @@ export function Input({ invalid = false, className = '', ...props }: InputProps)
     <input
       aria-invalid={invalid || undefined}
       className={`h-11 w-full rounded-md border bg-background px-3.5 text-sm text-ink placeholder:text-muted/70 transition-colors duration-150 disabled:bg-surface disabled:text-muted ${
-        invalid ? 'border-danger' : 'border-border focus:border-accent'
+        invalid ? 'border-danger' : 'border-border focus:border-accent focus:ring-1 focus:ring-accent'
       } ${className}`}
       {...props}
     />
@@ -129,28 +131,36 @@ export function Field({
 }
 
 /* ---------------------------------------------------------------------------
- * Card (thin borders, 12px radius - FR-UI-04)
+ * Card (glass base, optional hover lift)
  * ------------------------------------------------------------------------- */
+export interface CardProps {
+  children: ReactNode;
+  className?: string;
+  hover?: boolean;
+}
+
 export function Card({
   children,
   className = '',
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+  hover = false,
+}: CardProps) {
   return (
-    <div className={`rounded-lg border border-border bg-background p-6 ${className}`}>
+    <div
+      className={`rounded-xl border border-border bg-surface p-6 transition-all duration-200 ease-out ${
+        hover ? 'hover-lift glass hover:border-accent/40' : 'glass'
+      } ${className}`}
+    >
       {children}
     </div>
   );
 }
 
 /* ---------------------------------------------------------------------------
- * Badge for statuses
+ * Badge (solid tone backgrounds, no gradients)
  * ------------------------------------------------------------------------- */
 const badgeTones = {
   neutral: 'border-border bg-surface text-muted',
-  accent: 'border-accent/20 bg-accent/5 text-accent',
+  accent: 'border-accent/20 bg-accent text-accent-light text-accent',
   success: 'border-success/20 bg-success/5 text-success',
   warning: 'border-warning/20 bg-warning/5 text-warning',
   danger: 'border-danger/20 bg-danger/5 text-danger',
@@ -173,7 +183,7 @@ export function Badge({
 }
 
 /* ---------------------------------------------------------------------------
- * Empty state (FR-UI-11: designed empty states for every list)
+ * Empty state (glass card)
  * ------------------------------------------------------------------------- */
 export function EmptyState({
   icon,
@@ -187,23 +197,23 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-surface/50 px-6 py-14 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface/50 p-10 text-center fade-in-up">
       {icon && <div className="mb-4 text-muted">{icon}</div>}
       <h3 className="text-base font-semibold text-ink">{title}</h3>
       <p className="mt-1.5 max-w-md text-sm text-muted">{description}</p>
-      {action && <div className="mt-5">{action}</div>}
+      {action && <div className="mt-6">{action}</div>}
     </div>
   );
 }
 
 /* ---------------------------------------------------------------------------
- * Skeleton loader (FR-UI-03)
+ * Skeleton loader (glass pulse)
  * ------------------------------------------------------------------------- */
 export function Skeleton({ className = '' }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-md bg-border/70 ${className}`}
+      className={`animate-pulse rounded-md bg-border/70 glass ${className}`}
     />
   );
 }
@@ -230,7 +240,7 @@ export function Alert({
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`rounded-md border px-4 py-3 text-sm ${alertTones[tone]} ${className}`}
+      className={`rounded-xl border px-4 py-3 text-sm ${alertTones[tone]} glass ${className}`}
     >
       {children}
     </div>
@@ -238,7 +248,7 @@ export function Alert({
 }
 
 /* ---------------------------------------------------------------------------
- * Disclaimer shown near AI features (SRS 2.7 / FR-QA-08)
+ * Disclaimer shown near AI features
  * ------------------------------------------------------------------------- */
 export function AiDisclaimer({ className = '' }: { className?: string }) {
   return (
@@ -250,7 +260,7 @@ export function AiDisclaimer({ className = '' }: { className?: string }) {
 }
 
 /* ---------------------------------------------------------------------------
- * Select (styled native <select> — keyboard and screen-reader friendly)
+ * Select (glass fill, orange focus)
  * ------------------------------------------------------------------------- */
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   invalid?: boolean;
@@ -261,7 +271,7 @@ export function Select({ invalid = false, className = '', children, ...props }: 
     <select
       aria-invalid={invalid || undefined}
       className={`h-11 w-full appearance-none rounded-md border bg-background px-3.5 pr-9 text-sm text-ink transition-colors duration-150 disabled:bg-surface disabled:text-muted ${
-        invalid ? 'border-danger' : 'border-border focus:border-accent'
+        invalid ? 'border-danger' : 'border-border focus:border-accent focus:ring-1 focus:ring-accent'
       } ${className}`}
       style={{
         backgroundImage:
@@ -276,7 +286,7 @@ export function Select({ invalid = false, className = '', children, ...props }: 
   );
 }
 
-/** Compact variant used inside filter bars. */
+/* Compact variant used inside filter bars. */
 export function FilterSelect({
   className = '',
   children,
@@ -284,7 +294,7 @@ export function FilterSelect({
 }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select
-      className={`h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-ink transition-colors duration-150 focus:border-accent ${className}`}
+      className={`h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-ink transition-colors duration-150 focus:border-accent focus:ring-1 focus:ring-accent ${className}`}
       {...props}
     >
       {children}
@@ -293,8 +303,7 @@ export function FilterSelect({
 }
 
 /* ---------------------------------------------------------------------------
- * Modal dialog (FR-UI-05): overlay, Escape to close, focus on open,
- * scroll lock, labelled by its heading.
+ * Modal dialog (glass panel, Framer Motion entrance, backdrop blur)
  * ------------------------------------------------------------------------- */
 export function Modal({
   open,
@@ -315,7 +324,6 @@ export function Modal({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Escape closes; focus moves into the panel on open.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -336,20 +344,27 @@ export function Modal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-0 sm:items-center sm:p-4">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-ink/40 transition-opacity duration-150"
+      {/* Backdrop: glass blur */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 bg-ink/40 backdrop-blur-sm transition-opacity duration-150"
         aria-hidden="true"
         onClick={onClose}
       />
-      {/* Panel */}
-      <div
+      {/* Panel: glass */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 20 }}
+        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
         tabIndex={-1}
-        className={`relative z-10 w-full ${width} rounded-t-lg border border-border bg-background shadow-[0_16px_48px_-12px_rgba(10,10,10,0.3)] outline-none sm:rounded-lg`}
+        className={`relative z-10 w-full ${width} rounded-xl border border-border bg-surface shadow-[0_16px_48px_-12px_rgba(10,10,10,0.3)] outline-none sm:rounded-xl glass`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
           <div>
@@ -373,13 +388,13 @@ export function Modal({
             {footer}
           </div>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }
 
 /* ---------------------------------------------------------------------------
- * Toast notifications (FR-UI-06): transient success/error feedback.
+ * Toast notifications
  * ------------------------------------------------------------------------- */
 export type ToastTone = 'success' | 'error' | 'info';
 
@@ -410,7 +425,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (message: string, tone: ToastTone = 'info') => {
       const id = ++toastSeq;
       setToasts((list) => [...list, { id, tone, message }]);
-      // Errors linger a little longer so they can be read.
       setTimeout(() => dismiss(id), tone === 'error' ? 7000 : 4500);
     },
     [dismiss],
@@ -421,17 +435,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      {/* Live region so screen readers announce new toasts. */}
-      <div
-        aria-live="polite"
-        aria-atomic="false"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-4 sm:inset-x-auto sm:right-4 sm:items-end"
-      >
+      <AnimatePresence>
         {toasts.map((toast) => (
-          <div
+          <motion.div
             key={toast.id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
             role={toast.tone === 'error' ? 'alert' : 'status'}
-            className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-md border px-4 py-3 text-sm shadow-[0_8px_24px_-8px_rgba(10,10,10,0.25)] ${
+            aria-live="polite"
+            aria-atomic="false"
+            className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-[0_8px_24px_-8px_rgba(10,10,10,0.25)] glass ${
               toast.tone === 'success'
                 ? 'border-success/25 bg-success/5 text-ink'
                 : toast.tone === 'error'
@@ -457,9 +471,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             >
               <X size={13} aria-hidden="true" />
             </button>
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </AnimatePresence>
+      <div
+        aria-live="polite"
+        aria-atomic="false"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-4 sm:inset-x-auto sm:right-4 sm:items-end"
+      />
     </ToastContext.Provider>
   );
 }
@@ -471,7 +490,7 @@ export function useToast(): ToastContextValue {
 }
 
 /* ---------------------------------------------------------------------------
- * Table (FR-UI-07): consistent header/cell rhythm for list screens.
+ * Table (glass header, striped rows, hover)
  * ------------------------------------------------------------------------- */
 export function Table({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
@@ -483,7 +502,7 @@ export function Table({ children, className = '' }: { children: ReactNode; class
 
 export function THead({ children }: { children: ReactNode }) {
   return (
-    <thead className="border-b border-border bg-surface">
+    <thead className="border-b border-border bg-surface/50">
       <tr className="text-xs font-medium uppercase tracking-wide text-muted">{children}</tr>
     </thead>
   );
@@ -514,10 +533,9 @@ export function TD({
 }
 
 /* ---------------------------------------------------------------------------
- * Small formatting helpers shared by the vault screens
+ * Small formatting helpers
  * ------------------------------------------------------------------------- */
 
-/** Human file size: 1.2 MB, 840 KB, 12 B. */
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '—';
   if (bytes < 1024) return `${bytes} B`;
@@ -531,7 +549,6 @@ export function formatBytes(bytes: number): string {
   return `${value >= 10 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
 }
 
-/** Short date: 4 Dec 2026 */
 export function formatDate(value: string | Date | null | undefined): string {
   if (!value) return '—';
   const date = typeof value === 'string' ? new Date(value) : value;
@@ -539,7 +556,6 @@ export function formatDate(value: string | Date | null | undefined): string {
   return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-/** Date + time: 4 Dec 2026, 14:32 */
 export function formatDateTime(value: string | Date | null | undefined): string {
   if (!value) return '—';
   const date = typeof value === 'string' ? new Date(value) : value;
@@ -553,7 +569,6 @@ export function formatDateTime(value: string | Date | null | undefined): string 
   });
 }
 
-/** Days from now (negative = past). Null-safe. */
 export function daysUntil(value: string | Date | null | undefined): number | null {
   if (!value) return null;
   const date = typeof value === 'string' ? new Date(value) : value;

@@ -211,7 +211,7 @@ export default function NoticeDetailPage() {
                       onChange={(e) =>
                         setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, type: e.target.value as NoticeItemType } : r)))
                       }
-                      className="h-10 w-44"
+                      className="h-10 w-full sm:w-44"
                     >
                       {ITEM_TYPES.map((t) => (
                         <option key={t} value={t}>
@@ -225,7 +225,7 @@ export default function NoticeDetailPage() {
                       onChange={(e) =>
                         setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, text: e.target.value } : r)))
                       }
-                      className="min-w-52 flex-1"
+                      className="min-w-0 w-full flex-1 sm:min-w-52"
                     />
                     <Button
                       variant="ghost"
@@ -294,7 +294,7 @@ export default function NoticeDetailPage() {
               {checklist.map((row) => (
                 <li key={row.id} className="py-3.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="min-w-52 flex-1 text-sm text-ink">{row.text}</span>
+                    <span className="min-w-0 flex-1 break-words text-sm text-ink">{row.text}</span>
                     <Badge tone={typeTone(row.type)}>{noticeItemTypeLabel(row.type)}</Badge>
                     <Badge tone={checklistStatusTone(row.status)}>{checklistStatusLabel(row.status)}</Badge>
                   </div>
@@ -344,7 +344,7 @@ export default function NoticeDetailPage() {
                           }),
                         )
                       }
-                      className="h-9 w-44"
+                      className="h-9 w-full sm:w-44"
                     />
                     <Select
                       aria-label="Override status"
@@ -356,7 +356,7 @@ export default function NoticeDetailPage() {
                           }),
                         )
                       }
-                      className="h-9 w-44"
+                      className="h-9 w-full sm:w-44"
                     >
                       {STATUSES.map((s) => (
                         <option key={s} value={s}>

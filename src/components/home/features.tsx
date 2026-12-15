@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Search,
   Sparkles,
@@ -8,6 +10,7 @@ import {
   Users,
   Lock,
 } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 const features = [
   {
@@ -52,32 +55,46 @@ const features = [
   },
 ];
 
-/** Key features grid (SRS FR-WEB-05, order 3). */
 export function Features() {
   return (
     <section id="features" className="border-b border-border py-20" aria-labelledby="features-heading">
       <div className="container-page">
-        <p className="overline">Features</p>
-        <h2 id="features-heading" className="mt-3 max-w-2xl text-section font-semibold text-ink">
-          Everything an audit response needs, in one vault.
-        </h2>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-          From upload to export, TaxVault covers the evidence lifecycle — with AI that always shows
-          its sources.
-        </p>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <p className="overline">Features</p>
+          <h2 id="features-heading" className="mt-3 max-w-2xl text-section font-semibold text-ink">
+            Everything an audit response needs, in one vault.
+          </h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+            From upload to export, TaxVault covers the evidence lifecycle — with AI that always shows
+            its sources.
+          </p>
+        </motion.div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature) => (
-            <div
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {features.map((feature, i) => (
+            <motion.div
               key={feature.title}
-              className="rounded-lg border border-border bg-background p-5 transition-colors duration-150 hover:border-accent/30"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 + i * 0.06 }}
+              whileHover={{ y: -6 }}
+              className="rounded-xl border border-border bg-background p-6 hover-lift glass"
             >
               <feature.icon size={20} className="text-accent" aria-hidden="true" />
               <h3 className="mt-3.5 text-sm font-semibold text-ink">{feature.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{feature.body}</p>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

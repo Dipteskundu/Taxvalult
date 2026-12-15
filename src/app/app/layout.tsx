@@ -1,21 +1,18 @@
 'use client';
 
-/**
- * Signed-in app shell (SRS FR-WEB-03): route guard, role-aware sidebar
- * navigation and a shared page container. Unauthenticated visitors are
- * redirected to /login?next=…; the session is restored from the httpOnly
- * refresh cookie before any protected data is fetched.
- */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { AppNav } from '@/components/app/app-nav';
+import { AppTopBar } from '@/components/app/app-topbar';
 import { useAuth } from '@/hooks/use-auth';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { status } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const toggleSidebar = () => setSidebarCollapsed((v) => !v);
 
   useEffect(() => {
     if (status === 'anonymous') {
@@ -44,11 +41,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface lg:flex-row">
-      <AppNav />
-      <main id="main" className="min-w-0 flex-1">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10">{children}</div>
-      </main>
+    <div className="flex min-h-screen flex-col bg-background lg:flex-row">
+      <AppNav collapsed={sidebarCollapsed} />
+      <div className="flex-1 flex flex-col min-w-0">
+        <AppTopBar collapsed={sidebarCollapsed} onToggleSidebar={toggleSidebar} />
+        <main id="main" className="min-w-0 flex-1">
+          <div className="mx-auto max-w-6xl px-3 py-5 sm:px-6 sm:py-6 lg:px-10 lg:py-8">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }
