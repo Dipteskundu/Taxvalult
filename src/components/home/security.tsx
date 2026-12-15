@@ -1,4 +1,7 @@
+'use client';
+
 import { ShieldCheck, KeyRound, EyeOff, ServerCog, ScrollText, Users } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 const controls = [
   {
@@ -33,29 +36,46 @@ const controls = [
   },
 ];
 
-/** Security section (SRS FR-WEB-05, order 6; anchor #security). */
 export function Security() {
   return (
     <section id="security" className="border-b border-border bg-surface py-20" aria-labelledby="security-heading">
       <div className="container-page">
-        <p className="overline">Security</p>
-        <h2 id="security-heading" className="mt-3 max-w-2xl text-section font-semibold text-ink">
-          Built for evidence you can’t afford to lose.
-        </h2>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-          Tax records are among the most sensitive documents a company holds. TaxVault treats
-          every file, session and query as if an auditor is watching — because one day they will be.
-        </p>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <p className="overline">Security</p>
+          <h2 id="security-heading" className="mt-3 max-w-2xl text-section font-semibold text-ink">
+            Built for evidence you can’t afford to lose.
+          </h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+            Tax records are among the most sensitive documents a company holds. TaxVault treats
+            every file, session and query as if an auditor is watching — because one day they will be.
+          </p>
+        </motion.div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {controls.map((item) => (
-            <div key={item.title} className="rounded-lg border border-border bg-background p-5">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {controls.map((item, i) => (
+            <motion.div
+              key={item.title}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 + i * 0.08 }}
+              whileHover={{ y: -6 }}
+              className="rounded-xl border border-border bg-background p-6 hover-lift glass"
+            >
               <item.icon size={20} className="text-accent" aria-hidden="true" />
               <h3 className="mt-3.5 text-sm font-semibold text-ink">{item.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{item.body}</p>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
 
         <p className="mt-8 max-w-3xl text-xs leading-relaxed text-muted">
           This demonstration runs on synthetic (fictional) data only. TaxVault is a document

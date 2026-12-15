@@ -1,10 +1,7 @@
 'use client';
 
-/**
- * FAQ accordion (SRS FR-WEB-05, order 7). Native <details> elements keep it
- * keyboard accessible and screen-reader friendly without extra JS.
- */
 import { Plus } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 const faqs = [
   {
@@ -37,7 +34,10 @@ export function Faq() {
   return (
     <section className="border-b border-border py-20" aria-labelledby="faq-heading">
       <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-start">
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
           <p className="overline">FAQ</p>
           <h2 id="faq-heading" className="mt-3 text-section font-semibold text-ink">
             Frequently asked questions
@@ -49,12 +49,20 @@ export function Faq() {
             </a>{' '}
             and we’ll get back to you within two business days.
           </p>
-        </div>
+        </motion.div>
 
-        <div className="divide-y divide-border rounded-lg border border-border bg-background">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="divide-y divide-border rounded-xl border border-border bg-background"
+        >
           {faqs.map((item) => (
-            <details key={item.q} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface [&::-webkit-details-marker]:hidden">
+            <details
+              key={item.q}
+              className="group glass transition-all duration-200 hover:border-accent/40"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface [&::-webkit-details-marker]:hidden">
                 {item.q}
                 <Plus
                   size={16}
@@ -62,10 +70,10 @@ export function Faq() {
                   aria-hidden="true"
                 />
               </summary>
-              <p className="px-5 pb-4 text-sm leading-relaxed text-muted">{item.a}</p>
+              <p className="px-6 pb-5 text-sm leading-relaxed text-muted">{item.a}</p>
             </details>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

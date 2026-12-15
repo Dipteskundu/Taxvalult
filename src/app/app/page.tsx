@@ -1,10 +1,5 @@
 'use client';
 
-/**
- * Dashboard (SRS FR-DASH-01): counts for the signed-in tenant, quick actions
- * and recent activity, loaded from GET /api/v1/dashboard/summary.
- * Phase 2/3 tiles are shown as clearly-labelled placeholders.
- */
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -24,6 +19,7 @@ import { Badge, Skeleton, Alert, Button } from '@/components/ui/primitives';
 import { useAuth } from '@/hooks/use-auth';
 import { api, ApiError } from '@/lib/api-client';
 import type { DashboardSummary } from '@/types';
+import { motion } from 'framer-motion';
 
 interface StatTile {
   key: keyof DashboardSummary['counts'];
@@ -95,7 +91,7 @@ export default function DashboardPage() {
         }
         actions={
           <Link href="/app/documents">
-            <Button size="sm">
+            <Button size="sm" className="btn-press">
               <Upload size={15} aria-hidden="true" />
               Upload evidence
             </Button>
@@ -109,16 +105,25 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Stat tiles */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mt-6 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
         {loading
           ? Array.from({ length: 7 }).map((_, i) => (
-              <div key={i} className="rounded-lg border border-border bg-background p-5">
+              <motion.div
+                key={i}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: i * 0.05 }}
+                className="rounded-xl border border-border bg-background p-6 glass"
+              >
                 <Skeleton className="h-4 w-24" />
                 <Skeleton className="mt-3 h-7 w-14" />
-              </div>
+              </motion.div>
             ))
-          : tiles.map((tile) => {
+          : tiles.map((tile, i) => {
               const value = summary?.counts[tile.key] ?? 0;
               const content = (
                 <>
@@ -135,23 +140,33 @@ export default function DashboardPage() {
                 </>
               );
               return tile.href ? (
-                <Link
+                <motion.div
                   key={tile.key}
-                  href={tile.href}
-                  className="rounded-lg border border-border bg-background p-5 transition-colors duration-150 hover:border-accent/40"
+                  whileHover={{ y: -6 }}
+                  className="rounded-xl border border-border bg-background p-6 hover-lift glass transition-all duration-200"
                 >
                   {content}
-                </Link>
+                </motion.div>
               ) : (
-                <div key={tile.key} className="rounded-lg border border-border bg-background p-5">
+                <motion.div
+                  key={tile.key}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: i * 0.05 }}
+                  className="rounded-xl border border-border bg-background p-6 glass"
+                >
                   {content}
-                </div>
+                </motion.div>
               );
             })}
-      </div>
+      </motion.div>
 
-      {/* Quick actions */}
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="mt-8 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-3"
+      >
         {[
           {
             href: '/app/cases',
@@ -175,10 +190,10 @@ export default function DashboardPage() {
             phase: null,
           },
         ].map((action) => (
-          <Link
+          <motion.div
             key={action.href}
-            href={action.href}
-            className="group rounded-lg border border-border bg-background p-5 transition-colors duration-150 hover:border-accent/40"
+            whileHover={{ y: -6 }}
+            className="rounded-xl border border-border bg-background p-6 hover-lift glass transition-all duration-200"
           >
             <div className="flex items-start justify-between">
               <action.icon size={20} className="text-accent" aria-hidden="true" />
@@ -189,13 +204,17 @@ export default function DashboardPage() {
             <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent">
               Open <ArrowRight size={13} aria-hidden="true" />
             </span>
-          </Link>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
-      {/* Recent activity */}
-      <div className="mt-8 rounded-lg border border-border bg-background">
-        <div className="flex items-center justify-between border-b border-border px-5 py-4">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3 }}
+        className="mt-8 rounded-xl border border-border bg-background glass"
+      >
+        <div className="flex items-center justify-between border-b border-border px-4 py-4 sm:px-6">
           <h2 className="text-sm font-semibold text-ink">Recent activity</h2>
           {isAdmin && (
             <Link
@@ -208,7 +227,7 @@ export default function DashboardPage() {
         </div>
         <div className="divide-y divide-border">
           {loading && (
-            <div className="space-y-3 px-5 py-5">
+            <div className="space-y-3 px-4 py-5 sm:px-6">
               <Skeleton className="h-4 w-2/3" />
               <Skeleton className="h-4 w-1/2" />
               <Skeleton className="h-4 w-3/5" />
@@ -216,7 +235,7 @@ export default function DashboardPage() {
           )}
 
           {!loading && summary && summary.recentActivity.length === 0 && (
-            <div className="px-5 py-10 text-center">
+            <div className="px-4 py-10 text-center sm:px-6">
               <p className="text-sm font-medium text-ink">No activity yet</p>
               <p className="mt-1 text-sm text-muted">
                 Sign-ins, uploads and exports will appear here as your team uses TaxVault.
@@ -225,8 +244,14 @@ export default function DashboardPage() {
           )}
 
           {!loading &&
-            summary?.recentActivity.map((event) => (
-              <div key={event.id} className="flex items-center gap-4 px-5 py-3.5">
+            summary?.recentActivity.map((event, i) => (
+              <motion.div
+                key={event.id}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.05 }}
+                className="flex flex-col items-start gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4 sm:px-6"
+              >
                 <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-surface">
                   <Activity size={14} className="text-muted" aria-hidden="true" />
                 </span>
@@ -237,7 +262,7 @@ export default function DashboardPage() {
                     {event.entityType ? ` · ${event.entityType}` : ''}
                   </p>
                 </div>
-                <time className="shrink-0 text-xs text-muted">
+                <time className="self-end text-xs text-muted sm:shrink-0 sm:self-auto">
                   {new Date(event.createdAt).toLocaleString(undefined, {
                     month: 'short',
                     day: 'numeric',
@@ -245,12 +270,11 @@ export default function DashboardPage() {
                     minute: '2-digit',
                   })}
                 </time>
-              </div>
+              </motion.div>
             ))}
         </div>
-      </div>
+      </motion.div>
 
-      {/* Standing disclaimer */}
       <p className="mt-8 text-xs leading-relaxed text-muted">
         TaxVault does not give legal or tax advice. This demonstration uses synthetic data only.
       </p>

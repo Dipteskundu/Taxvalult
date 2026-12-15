@@ -1,9 +1,5 @@
 'use client';
 
-/**
- * Profile settings (Phase 1): view your account details, resend the
- * verification email and sign out. Password change arrives with Phase 2.
- */
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -12,6 +8,7 @@ import { PageHeader } from '@/components/app/page-header';
 import { Badge, Button, Alert, Card } from '@/components/ui/primitives';
 import { useAuth } from '@/hooks/use-auth';
 import { api, ApiError } from '@/lib/api-client';
+import { motion } from 'framer-motion';
 
 const roleLabels: Record<string, string> = {
   system_admin: 'System admin',
@@ -70,13 +67,16 @@ export default function ProfilePage() {
 
       {notice && (
         <div className="mb-5">
-          <Alert tone="info">{notice}</Alert>
+          <Alert tone="info" className="glass">{notice}</Alert>
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
-        {/* Account card */}
-        <Card>
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start"
+      >
+        <Card className="min-w-0 glass hover-lift p-6">
           <div className="flex items-center gap-4">
             <span className="inline-flex size-14 items-center justify-center rounded-full bg-accent/10 text-lg font-semibold text-accent">
               {initials}
@@ -98,7 +98,7 @@ export default function ProfilePage() {
           <dl className="mt-6 divide-y divide-border border-t border-border text-sm">
             <div className="flex items-center justify-between gap-4 py-3.5">
               <dt className="text-muted">Workspace</dt>
-              <dd className="text-right font-medium text-ink">{user.tenantName}</dd>
+              <dd className="min-w-0 break-words text-right font-medium text-ink">{user.tenantName}</dd>
             </div>
             <div className="flex items-center justify-between gap-4 py-3.5">
               <dt className="text-muted">Member since</dt>
@@ -120,21 +120,25 @@ export default function ProfilePage() {
 
           <div className="mt-5 flex flex-wrap gap-3">
             {!user.emailVerified && (
-              <Button size="sm" onClick={resendVerification} loading={sending}>
+              <Button size="sm" onClick={resendVerification} loading={sending} className="btn-press">
                 <MailCheck size={15} aria-hidden="true" />
                 Resend verification email
               </Button>
             )}
-            <Button variant="secondary" size="sm" onClick={onLogout}>
+            <Button variant="secondary" size="sm" onClick={onLogout} className="btn-press">
               <LogOut size={15} aria-hidden="true" />
               Sign out
             </Button>
           </div>
         </Card>
 
-        {/* Security / coming soon */}
-        <div className="space-y-4">
-          <Card className="bg-surface">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="min-w-0 space-y-4"
+        >
+          <Card className="glass hover-lift bg-surface p-6">
             <div className="flex items-start gap-3">
               <ShieldCheck size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
               <div>
@@ -148,7 +152,7 @@ export default function ProfilePage() {
             </div>
           </Card>
 
-          <Card>
+          <Card className="glass hover-lift p-6">
             <div className="flex items-start gap-3">
               <KeyRound size={18} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
               <div>
@@ -166,8 +170,8 @@ export default function ProfilePage() {
               </div>
             </div>
           </Card>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       <p className="mt-8 text-xs leading-relaxed text-muted">
         TaxVault does not give legal or tax advice. This demonstration uses synthetic data only.

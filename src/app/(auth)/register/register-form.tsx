@@ -1,11 +1,5 @@
 'use client';
 
-/**
- * Registration page (SRS FR-WEB-10):
- * - name, work email, organisation name, password with strength meter
- * - terms & privacy checkbox (required)
- * - creates the workspace and signs the user straight in as Org Admin
- */
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -13,8 +7,8 @@ import { Eye, EyeOff, Check, X } from 'lucide-react';
 import { Button, Field, Input, Alert } from '@/components/ui/primitives';
 import { useAuth } from '@/hooks/use-auth';
 import { ApiError } from '@/lib/api-client';
+import { motion } from 'framer-motion';
 
-/** Password strength: length + character variety,0-4 scale (FR-WEB-10). */
 function scorePassword(pw: string): { score: number; label: string } {
   if (pw.length === 0) return { score: 0, label: 'Too short' };
   let points = 0;
@@ -105,8 +99,6 @@ export default function RegisterPage() {
     }
   }
 
-  // Already signed in -> send straight through. Navigation is a side effect,
-  // so it must run in an effect, never during render (React warns otherwise).
   useEffect(() => {
     if (status === 'authenticated') {
       router.replace('/app');
@@ -114,7 +106,11 @@ export default function RegisterPage() {
   }, [status, router]);
 
   return (
-    <div className="rounded-lg border border-border bg-background p-7 shadow-[0_1px_2px_rgba(10,10,10,0.04)]">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="rounded-xl border border-border bg-surface p-8 sm:p-12 shadow-[0_1px_2px_rgba(10,10,10,0.04)] glass hover-lift"
+    >
       <h1 className="text-subheading font-semibold text-ink">Create your workspace</h1>
       <p className="mt-1.5 text-sm text-muted">
         You will be the Org Admin. Free, no credit card required.
@@ -193,7 +189,6 @@ export default function RegisterPage() {
           </div>
         </Field>
 
-        {/* Strength meter (FR-WEB-10) */}
         {form.password.length > 0 && (
           <div aria-live="polite">
             <div className="flex gap-1.5" role="presentation">
@@ -222,7 +217,6 @@ export default function RegisterPage() {
           </div>
         )}
 
-        {/* Terms checkbox (FR-WEB-10) */}
         <div>
           <label className="flex cursor-pointer items-start gap-2.5 text-sm text-muted">
             <input
@@ -270,6 +264,6 @@ export default function RegisterPage() {
           Sign in
         </Link>
       </p>
-    </div>
+    </motion.div>
   );
 }

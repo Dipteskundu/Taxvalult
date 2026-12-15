@@ -1,11 +1,5 @@
 'use client';
 
-/**
- * Public navbar (SRS FR-WEB-02): logo, Home / Features / How it works /
- * Security anchors, About, Contact, Login link, primary Get Started button.
- * Sticky on scroll, highlights the current page, collapses into a
- * keyboard-accessible hamburger menu on small screens.
- */
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -13,6 +7,7 @@ import { Menu, X } from 'lucide-react';
 import { Logo } from './logo';
 import { navLinks } from '@/config/site';
 import { Button } from '@/components/ui/primitives';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -21,14 +16,12 @@ export function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
-  // Close the menu when the route changes (adjust-during-render pattern)
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
     setOpen(false);
   }
 
-  // Sticky background appears after a little scroll
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -36,7 +29,6 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Focus first link when the menu opens; Escape closes and restores focus
   useEffect(() => {
     if (open) {
       firstLinkRef.current?.focus();
@@ -57,13 +49,12 @@ export function Navbar() {
   return (
     <header
       className={`sticky top-0 z-50 border-b transition-colors duration-150 ${
-        scrolled || open ? 'border-border bg-background/95 backdrop-blur-sm' : 'border-transparent bg-background'
+        scrolled || open ? 'border-border bg-surface/90 backdrop-blur-xl' : 'border-transparent bg-background'
       }`}
     >
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Logo />
 
-        {/* Desktop nav */}
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {navLinks.map((link) => (
             <Link
@@ -91,9 +82,9 @@ export function Navbar() {
           <Link href="/register">
             <Button size="sm">Get Started</Button>
           </Link>
+          <ThemeToggle />
         </div>
 
-        {/* Hamburger (keyboard accessible: button, Escape to close) */}
         <button
           ref={menuButtonRef}
           type="button"
@@ -107,12 +98,11 @@ export function Navbar() {
         </button>
       </div>
 
-      {/* Mobile menu */}
       {open && (
         <nav
           id="mobile-menu"
           aria-label="Mobile"
-          className="border-t border-border bg-background lg:hidden"
+          className="border-t border-border bg-surface/90 backdrop-blur-xl lg:hidden"
         >
           <div className="container-page flex flex-col gap-1 py-4">
             {navLinks.map((link, i) => (
@@ -135,6 +125,7 @@ export function Navbar() {
             <Link href="/register" className="mt-1">
               <Button className="w-full">Get Started</Button>
             </Link>
+            <ThemeToggle className="mt-3" />
           </div>
         </nav>
       )}

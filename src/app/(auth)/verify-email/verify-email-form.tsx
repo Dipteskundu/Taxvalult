@@ -1,12 +1,12 @@
 'use client';
 
-/** Verify email (SRS FR-WEB-13): consumes the token from the email link. */
 import { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { Button, Alert } from '@/components/ui/primitives';
 import { api, ApiError } from '@/lib/api-client';
+import { motion } from 'framer-motion';
 
 type State = 'working' | 'done' | 'failed' | 'missing';
 
@@ -14,10 +14,14 @@ export default function VerifyEmailPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-lg border border-border bg-background p-7 text-center">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="rounded-xl border border-border bg-surface p-8 sm:p-12 text-center glass"
+        >
           <Loader2 size={28} className="mx-auto animate-spin text-accent" aria-hidden="true" />
           <p className="mt-4 text-sm text-muted">Verifying your email…</p>
-        </div>
+        </motion.div>
       }
     >
       <VerifyEmailToken />
@@ -54,7 +58,11 @@ function VerifyEmailToken() {
   }, [token]);
 
   return (
-    <div className="rounded-lg border border-border bg-background p-7 text-center shadow-[0_1px_2px_rgba(10,10,10,0.04)]">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="rounded-xl border border-border bg-surface p-8 sm:p-12 text-center glass hover-lift"
+    >
       {state === 'working' && (
         <>
           <Loader2 size={28} className="mx-auto animate-spin text-accent" aria-hidden="true" />
@@ -107,6 +115,6 @@ function VerifyEmailToken() {
           </Link>
         </>
       )}
-    </div>
+    </motion.div>
   );
 }

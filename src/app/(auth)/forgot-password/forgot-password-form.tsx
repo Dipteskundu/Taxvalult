@@ -1,11 +1,11 @@
 'use client';
 
-/** Forgot password (SRS FR-WEB-12): always shows the same success message. */
 import { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import { Button, Field, Input, Alert } from '@/components/ui/primitives';
 import { api, ApiError } from '@/lib/api-client';
+import { motion } from 'framer-motion';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -30,7 +30,6 @@ export default function ForgotPasswordPage() {
       } else if (err instanceof ApiError && err.code === 'network_error') {
         setError('Could not reach the server. Check your connection and try again.');
       } else {
-        // Same generic message regardless of outcome (no account enumeration)
         setSent(true);
       }
       setSubmitting(false);
@@ -39,8 +38,12 @@ export default function ForgotPasswordPage() {
 
   if (sent) {
     return (
-      <div className="rounded-lg border border-border bg-background p-7 shadow-[0_1px_2px_rgba(10,10,10,0.04)]">
-        <div className="flex size-11 items-center justify-center rounded-full bg-success/10">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="rounded-xl border border-border bg-surface p-8 sm:p-12 text-center glass"
+      >
+        <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-success/10">
           <CheckCircle2 size={22} className="text-success" aria-hidden="true" />
         </div>
         <h1 className="mt-4 text-subheading font-semibold text-ink">Check your inbox</h1>
@@ -60,12 +63,16 @@ export default function ForgotPasswordPage() {
             Try another email
           </Button>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-border bg-background p-7 shadow-[0_1px_2px_rgba(10,10,10,0.04)]">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="rounded-xl border border-border bg-surface p-8 sm:p-12 glass hover-lift"
+    >
       <h1 className="text-subheading font-semibold text-ink">Reset your password</h1>
       <p className="mt-1.5 text-sm text-muted">
         Enter your email and we will send you a reset link.
@@ -96,6 +103,6 @@ export default function ForgotPasswordPage() {
           Sign in
         </Link>
       </p>
-    </div>
+    </motion.div>
   );
 }

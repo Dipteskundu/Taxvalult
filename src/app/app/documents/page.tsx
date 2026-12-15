@@ -1,11 +1,5 @@
 'use client';
 
-/**
- * Documents list (SRS FR-DOC-01..09): the evidence register with drag-and-
- * drop upload, content-signature validation surfaced as clear errors,
- * duplicate detection (FR-DOC-04), ingestion status polling (SRS 3.2 step 6)
- * and filters over status, tax type, document type and free text.
- */
 import { use, useRef, useState } from 'react';
 import Link from 'next/link';
 import { FileText, Search, Upload, X } from 'lucide-react';
@@ -48,6 +42,7 @@ import {
   isReadOnly,
 } from '@/config/options';
 import type { DocumentStatus, DocumentType, TaxType, UploadResponse } from '@/types';
+import { motion } from 'framer-motion';
 
 const PAGE_SIZE = 25;
 const ACCEPTED = '.pdf,.docx,.xlsx,.csv,.png,.jpg,.jpeg';
@@ -57,7 +52,6 @@ export default function DocumentsPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  // Client pages read searchParams through React's `use` (Next 16 async APIs).
   const sp = use(searchParams);
   const { push } = useToast();
   const caseId = typeof sp.caseId === 'string' ? sp.caseId : undefined;
@@ -119,21 +113,20 @@ export default function DocumentsPage({
         </div>
       )}
 
-      {/* Live indicator while the worker is busy */}
       {inFlight && (
-        <div className="mb-4 flex items-center gap-2.5 rounded-md border border-accent/20 bg-accent/5 px-4 py-2.5 text-sm text-ink">
-          <span
-            className="size-2 shrink-0 animate-pulse rounded-full bg-accent"
-            aria-hidden="true"
-          />
+        <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-accent/20 bg-accent/5 px-4 py-2.5 text-sm text-ink glass">
+          <span className="size-2 shrink-0 animate-pulse rounded-full bg-accent" aria-hidden="true" />
           Extracting text — this list refreshes automatically.
         </div>
       )}
 
-      {/* Filters */}
-      <div className="mb-4 flex flex-wrap items-end gap-3">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-4 flex flex-wrap items-end gap-3"
+      >
         <form
-          className="min-w-56 flex-1 sm:max-w-64"
+          className="min-w-0 w-full flex-1 sm:min-w-56 sm:max-w-64"
           onSubmit={(e) => {
             e.preventDefault();
             setAppliedQuery(query.trim());
@@ -160,7 +153,7 @@ export default function DocumentsPage({
           </div>
         </form>
 
-        <div className="min-w-36">
+        <div className="w-full min-w-0 sm:w-auto sm:min-w-36">
           <label htmlFor="doc-status" className="block text-xs font-medium text-muted">
             Status
           </label>
@@ -182,7 +175,7 @@ export default function DocumentsPage({
           </FilterSelect>
         </div>
 
-        <div className="min-w-40">
+        <div className="w-full min-w-0 sm:w-auto sm:min-w-40">
           <label htmlFor="doc-taxtype" className="block text-xs font-medium text-muted">
             Tax type
           </label>
@@ -204,7 +197,7 @@ export default function DocumentsPage({
           </FilterSelect>
         </div>
 
-        <div className="min-w-44">
+        <div className="w-full min-w-0 sm:w-auto sm:min-w-44">
           <label htmlFor="doc-type" className="block text-xs font-medium text-muted">
             Document type
           </label>
@@ -227,23 +220,26 @@ export default function DocumentsPage({
         </div>
 
         {hasFilters && (
-          <Button variant="ghost" size="sm" onClick={clearFilters}>
+          <Button variant="ghost" size="sm" onClick={clearFilters} className="btn-press">
             <X size={13} aria-hidden="true" />
             Clear
           </Button>
         )}
-      </div>
+      </motion.div>
 
-      {/* List */}
-      <div className="overflow-hidden rounded-lg border border-border bg-background">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="overflow-hidden rounded-xl border border-border bg-background glass"
+      >
         {loading ? (
-          <div className="space-y-3 p-5">
+          <div className="space-y-3 p-6">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-12 w-full" />
             ))}
           </div>
         ) : !data || data.items.length === 0 ? (
-          <div className="p-6">
+          <div className="p-8">
             <EmptyState
               icon={<FileText size={26} />}
               title={hasFilters ? 'No documents match these filters' : 'No documents yet'}
@@ -254,7 +250,7 @@ export default function DocumentsPage({
               }
               action={
                 hasFilters ? (
-                  <Button variant="secondary" size="sm" onClick={clearFilters}>
+                  <Button variant="secondary" size="sm" onClick={clearFilters} className="btn-press">
                     Clear filters
                   </Button>
                 ) : undefined
@@ -262,66 +258,127 @@ export default function DocumentsPage({
             />
           </div>
         ) : (
-          <Table className="min-w-[880px]">
-            <THead>
-              <TH>Document</TH>
-              <TH>Type</TH>
-              <TH>Tax</TH>
-              <TH>Status</TH>
-              <TH>Size</TH>
-              <TH>Uploaded</TH>
-            </THead>
-            <TBody>
+          <>
+            <div className="space-y-3 p-3 lg:hidden">
               {data.items.map((doc) => (
-                <tr key={doc.id} className="transition-colors duration-150 hover:bg-surface/60">
-                  <TD>
-                    <Link
-                      href={`/app/documents/${doc.id}`}
-                      className="block font-medium text-ink underline-offset-4 hover:text-accent hover:underline"
-                    >
-                      {doc.title}
-                    </Link>
-                    <p className="mt-0.5 max-w-72 truncate text-xs text-muted">
-                      {doc.originalName}
-                      {doc.tags.length > 0 ? ` · ${doc.tags.join(', ')}` : ''}
-                    </p>
-                  </TD>
-                  <TD className="whitespace-nowrap text-xs text-muted">
-                    {doc.docType ? DOCUMENT_TYPE_LABELS[doc.docType] : '—'}
-                  </TD>
-                  <TD className="whitespace-nowrap text-xs text-muted">
-                    {doc.taxType ? TAX_TYPE_LABELS[doc.taxType] : '—'}
-                    {doc.taxYear ? ` · ${doc.taxYear}` : ''}
-                  </TD>
-                  <TD className="whitespace-nowrap">
-                    <Badge tone={documentStatusTone(doc.status)}>
-                      {DOCUMENT_STATUS_LABELS[doc.status]}
-                    </Badge>
-                    {doc.status === 'failed' && doc.statusReason && (
-                      <p className="mt-1 max-w-56 text-xs leading-snug text-danger">
-                        {doc.statusReason}
+                <article key={doc.id} className="rounded-xl border border-border bg-background p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/app/documents/${doc.id}`}
+                        className="break-words text-sm font-semibold text-ink hover:text-accent"
+                      >
+                        {doc.title}
+                      </Link>
+                      <p className="mt-1 break-all text-xs text-muted">
+                        {doc.originalName}
+                        {doc.tags.length > 0 ? ` · ${doc.tags.join(', ')}` : ''}
                       </p>
-                    )}
-                  </TD>
-                  <TD className="whitespace-nowrap text-xs text-muted">
-                    {formatBytes(doc.sizeBytes)}
-                  </TD>
-                  <TD className="whitespace-nowrap text-xs text-muted">
-                    {formatDate(doc.createdAt)}
-                    {doc.uploaderName ? (
-                      <span className="block text-[11px] opacity-80">{doc.uploaderName}</span>
-                    ) : null}
-                  </TD>
-                </tr>
+                    </div>
+                    <Badge tone={documentStatusTone(doc.status)}>{DOCUMENT_STATUS_LABELS[doc.status]}</Badge>
+                  </div>
+                  {doc.status === 'failed' && doc.statusReason && (
+                    <p className="mt-2 text-xs leading-snug text-danger">{doc.statusReason}</p>
+                  )}
+                  <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 text-xs">
+                    <div>
+                      <dt className="text-muted">Type</dt>
+                      <dd className="mt-0.5 font-medium text-ink">
+                        {doc.docType ? DOCUMENT_TYPE_LABELS[doc.docType] : '—'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted">Tax</dt>
+                      <dd className="mt-0.5 font-medium text-ink">
+                        {doc.taxType ? TAX_TYPE_LABELS[doc.taxType] : '—'}
+                        {doc.taxYear ? ` · ${doc.taxYear}` : ''}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted">Size</dt>
+                      <dd className="mt-0.5 font-medium text-ink">{formatBytes(doc.sizeBytes)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted">Uploaded</dt>
+                      <dd className="mt-0.5 font-medium text-ink">
+                        {formatDate(doc.createdAt)}
+                        {doc.uploaderName ? <span className="block text-muted">{doc.uploaderName}</span> : null}
+                      </dd>
+                    </div>
+                  </dl>
+                </article>
               ))}
-            </TBody>
-          </Table>
+            </div>
+            <div className="hidden lg:block">
+              <Table className="min-w-[880px]">
+                <THead>
+                  <TH>Document</TH>
+                  <TH>Type</TH>
+                  <TH>Tax</TH>
+                  <TH>Status</TH>
+                  <TH>Size</TH>
+                  <TH>Uploaded</TH>
+                </THead>
+                <TBody>
+                  {data.items.map((doc) => (
+                    <motion.tr
+                      key={doc.id}
+                      whileHover={{ backgroundColor: 'rgba(255, 92, 0, 0.04)' }}
+                      className="transition-colors duration-150"
+                    >
+                      <TD>
+                        <Link
+                          href={`/app/documents/${doc.id}`}
+                          className="block font-medium text-ink underline-offset-4 hover:text-accent hover:underline"
+                        >
+                          {doc.title}
+                        </Link>
+                        <p className="mt-0.5 max-w-72 truncate text-xs text-muted">
+                          {doc.originalName}
+                          {doc.tags.length > 0 ? ` · ${doc.tags.join(', ')}` : ''}
+                        </p>
+                      </TD>
+                      <TD className="whitespace-nowrap text-xs text-muted">
+                        {doc.docType ? DOCUMENT_TYPE_LABELS[doc.docType] : '—'}
+                      </TD>
+                      <TD className="whitespace-nowrap text-xs text-muted">
+                        {doc.taxType ? TAX_TYPE_LABELS[doc.taxType] : '—'}
+                        {doc.taxYear ? ` · ${doc.taxYear}` : ''}
+                      </TD>
+                      <TD className="whitespace-nowrap">
+                        <Badge tone={documentStatusTone(doc.status)}>
+                          {DOCUMENT_STATUS_LABELS[doc.status]}
+                        </Badge>
+                        {doc.status === 'failed' && doc.statusReason && (
+                          <p className="mt-1 max-w-56 text-xs leading-snug text-danger">
+                            {doc.statusReason}
+                          </p>
+                        )}
+                      </TD>
+                      <TD className="whitespace-nowrap text-xs text-muted">
+                        {formatBytes(doc.sizeBytes)}
+                      </TD>
+                      <TD className="whitespace-nowrap text-xs text-muted">
+                        {formatDate(doc.createdAt)}
+                        {doc.uploaderName ? (
+                          <span className="block text-[11px] opacity-80">{doc.uploaderName}</span>
+                        ) : null}
+                      </TD>
+                    </motion.tr>
+                  ))}
+                </TBody>
+              </Table>
+            </div>
+          </>
         )}
-      </div>
+      </motion.div>
 
-      {/* Pagination */}
       {!loading && data && data.total > PAGE_SIZE && (
-        <div className="mt-4 flex items-center justify-between">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        >
           <p className="text-xs text-muted">
             Showing {offset + 1}–{Math.min(offset + PAGE_SIZE, data.total)} of {data.total}
           </p>
@@ -331,6 +388,7 @@ export default function DocumentsPage({
               size="sm"
               disabled={offset === 0}
               onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}
+              className="btn-press"
             >
               Previous
             </Button>
@@ -339,11 +397,12 @@ export default function DocumentsPage({
               size="sm"
               disabled={offset + PAGE_SIZE >= data.total}
               onClick={() => setOffset((o) => o + PAGE_SIZE)}
+              className="btn-press"
             >
               Next
             </Button>
           </div>
-        </div>
+        </motion.div>
       )}
 
       <p className="mt-4 text-xs leading-relaxed text-muted">
@@ -353,9 +412,6 @@ export default function DocumentsPage({
   );
 }
 
-/* ---------------------------------------------------------------------------
- * Upload: drag-and-drop zone + metadata dialog (FR-DOC-01..04)
- * ------------------------------------------------------------------------- */
 function UploadButton({
   caseId,
   onUploaded,
@@ -374,7 +430,7 @@ function UploadButton({
 
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)}>
+      <Button size="sm" onClick={() => setOpen(true)} className="btn-press">
         <Upload size={15} aria-hidden="true" />
         Upload
       </Button>
@@ -457,7 +513,6 @@ function UploadDialog({
       });
 
       if (result.duplicates.length > 0 && result.documents.length === 0) {
-        // Everything was held back — show the warning and offer "upload anyway".
         setDuplicates(result.duplicates);
         setUploading(false);
         return;
@@ -484,37 +539,6 @@ function UploadDialog({
       title="Upload evidence"
       description="PDF, DOCX, XLSX, CSV, PNG or JPG. Files are validated by content, encrypted at rest, then queued for text extraction."
       width="max-w-2xl"
-      footer={
-        <>
-          <span className="mr-auto text-xs text-muted">
-            {files.length > 0
-              ? `${files.length} file${files.length === 1 ? '' : 's'} · ${formatBytes(
-                  files.reduce((sum, f) => sum + f.size, 0),
-                )}`
-              : 'No files selected'}
-          </span>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              reset();
-              onClose();
-            }}
-            disabled={uploading}
-          >
-            Cancel
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => void submit(false)}
-            loading={uploading}
-            disabled={files.length === 0}
-          >
-            <Upload size={14} aria-hidden="true" />
-            Upload
-          </Button>
-        </>
-      }
     >
       <div className="space-y-4">
         {error && <Alert tone="error">{error}</Alert>}
@@ -537,7 +561,7 @@ function UploadDialog({
               ))}
             </ul>
             <div className="mt-2.5 flex gap-2">
-              <Button size="sm" variant="secondary" onClick={() => void submit(true)}>
+              <Button size="sm" variant="secondary" onClick={() => void submit(true)} className="btn-press">
                 Upload anyway
               </Button>
               <Button
@@ -547,6 +571,7 @@ function UploadDialog({
                   setDuplicates([]);
                   setFiles([]);
                 }}
+                className="btn-press"
               >
                 Cancel
               </Button>
@@ -554,7 +579,6 @@ function UploadDialog({
           </Alert>
         )}
 
-        {/* Drop zone */}
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -566,7 +590,7 @@ function UploadDialog({
             setDragging(false);
             addFiles(e.dataTransfer.files);
           }}
-          className={`rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors duration-150 ${
+          className={`rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors duration-150 ${
             dragging ? 'border-accent bg-accent/5' : 'border-border bg-surface/50'
           }`}
         >
@@ -601,11 +625,10 @@ function UploadDialog({
           />
         </div>
 
-        {/* Selected files */}
         {files.length > 0 && (
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="divide-y divide-border rounded-xl border border-border bg-background">
             {files.map((file, index) => (
-              <li key={`${file.name}-${index}`} className="flex items-center gap-3 px-3.5 py-2.5">
+              <li key={`${file.name}-${index}`} className="flex items-center gap-3 px-3.5 py-2.5 glass">
                 <FileText size={15} className="shrink-0 text-muted" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-ink">{file.name}</span>
@@ -624,7 +647,6 @@ function UploadDialog({
           </ul>
         )}
 
-        {/* Shared metadata for the batch */}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="up-title" label="Title" hint="Leave blank to use the file name">
             <Input
@@ -696,7 +718,7 @@ function UploadDialog({
         </div>
 
         {caseId && (
-          <p className="rounded-md bg-surface px-3 py-2 text-xs text-muted">
+          <p className="rounded-xl bg-surface px-3 py-2 text-xs text-muted glass">
             These files will be linked to the current case.
           </p>
         )}

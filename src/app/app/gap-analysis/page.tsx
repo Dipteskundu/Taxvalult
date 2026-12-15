@@ -1,10 +1,5 @@
 'use client';
 
-/**
- * Gap analysis (FR-GAP-01..06): pick a case and checklist, see what is
- * Present / Missing / Needs review before the authority asks, override
- * items by hand, and export the missing-items list.
- */
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ListChecks, Download, FileText } from 'lucide-react';
@@ -32,6 +27,7 @@ import type {
   GapTemplateView,
   TaxType,
 } from '@/types';
+import { motion } from 'framer-motion';
 
 const STATUSES: ChecklistStatus[] = ['present', 'missing', 'needs_review', 'not_applicable'];
 
@@ -53,13 +49,12 @@ export default function GapAnalysisPage() {
 
   const [caseId, setCaseId] = useState('');
   const [year, setYear] = useState('');
-  const [templateKey, setTemplateKey] = useState('builtin'); // 'builtin' | custom template id
+  const [templateKey, setTemplateKey] = useState('builtin');
 
   const [result, setResult] = useState<GapApplyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [applying, setApplying] = useState(false);
 
-  // Custom-template creation (one requirement per line: "Label | term, term").
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
   const [newTaxType, setNewTaxType] = useState<TaxType>('vat');
@@ -167,8 +162,12 @@ export default function GapAnalysisPage() {
         description="Compare a case against a document checklist and see instantly what is Present, Missing or Needs review — before the authority asks for it."
       />
 
-      <Card>
-        <div className="grid gap-3 sm:grid-cols-[1fr_12rem_1fr_auto] sm:items-end">
+      <Card className="glass hover-lift p-6">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_12rem_1fr_auto] lg:items-end"
+        >
           <Field id="gap-case" label="Case">
             <Select id="gap-case" value={caseId} onChange={(e) => setCaseId(e.target.value)}>
               <option value="">Choose a case…</option>
@@ -192,19 +191,19 @@ export default function GapAnalysisPage() {
               ))}
             </Select>
           </Field>
-          <Button loading={applying} onClick={() => void apply()} disabled={!caseId}>
+          <Button loading={applying} onClick={() => void apply()} disabled={!caseId} className="btn-press">
             <ListChecks size={15} aria-hidden="true" /> Run analysis
           </Button>
-        </div>
+        </motion.div>
 
         {templatesError && (
           <div className="mt-3">
-            <Alert tone="warning">{templatesError}</Alert>
+            <Alert tone="warning" className="glass">{templatesError}</Alert>
           </div>
         )}
         {error && (
           <div className="mt-3">
-            <Alert tone="error">{error}</Alert>
+            <Alert tone="error" className="glass">{error}</Alert>
           </div>
         )}
 
@@ -217,50 +216,64 @@ export default function GapAnalysisPage() {
         </button>
 
         {showCreate && (
-          <form onSubmit={createTemplate} noValidate className="mt-3 space-y-3 rounded-md border border-border bg-surface/60 p-4">
-            {createError && <Alert tone="error">{createError}</Alert>}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field id="gap-new-name" label="Name">
-                <Input id="gap-new-name" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="My VAT checklist" required />
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-3 space-y-3 rounded-xl border border-border bg-surface/60 p-4 glass"
+          >
+            {createError && <Alert tone="error" className="glass">{createError}</Alert>}
+            <form onSubmit={createTemplate} noValidate className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field id="gap-new-name" label="Name">
+                  <Input id="gap-new-name" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="My VAT checklist" required />
+                </Field>
+                <Field id="gap-new-tax" label="Tax type">
+                  <Select id="gap-new-tax" value={newTaxType} onChange={(e) => setNewTaxType(e.target.value as TaxType)}>
+                    {Object.entries(TAX_TYPE_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
+              <Field id="gap-new-items" label="Requirements (one per line: label | search terms)">
+                <textarea
+                  id="gap-new-items"
+                  value={newItems}
+                  onChange={(e) => setNewItems(e.target.value)}
+                  rows={5}
+                  placeholder={'Filed VAT returns | vat return\nBank statements | bank statement'}
+                  className="w-full rounded-md border border-border bg-background px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition-colors duration-150 focus:border-accent focus:ring-1 focus:ring-accent"
+                />
               </Field>
-              <Field id="gap-new-tax" label="Tax type">
-                <Select id="gap-new-tax" value={newTaxType} onChange={(e) => setNewTaxType(e.target.value as TaxType)}>
-                  {Object.entries(TAX_TYPE_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-            </div>
-            <Field id="gap-new-items" label="Requirements (one per line: label | search terms)">
-              <textarea
-                id="gap-new-items"
-                value={newItems}
-                onChange={(e) => setNewItems(e.target.value)}
-                rows={5}
-                placeholder={'Filed VAT returns | vat return\nBank statements | bank statement'}
-                className="w-full rounded-md border border-border bg-background px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition-colors duration-150 focus:border-accent"
-              />
-            </Field>
-            <Button type="submit" size="sm" loading={creating}>
-              Save checklist
-            </Button>
-          </form>
+              <Button type="submit" size="sm" loading={creating} className="btn-press">
+                Save checklist
+              </Button>
+            </form>
+          </motion.div>
         )}
       </Card>
 
       {applying && !result && (
-        <div className="mt-5 space-y-3">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="mt-5 space-y-3"
+        >
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-14 w-full" />
           ))}
-        </div>
+        </motion.div>
       )}
 
       {result && (
-        <div className="mt-5 space-y-4">
-          <Card>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-5 space-y-4"
+        >
+          <Card className="glass hover-lift p-6">
             <div className="flex flex-wrap items-center gap-6">
               <div>
                 <p className="text-sm text-muted">
@@ -276,7 +289,7 @@ export default function GapAnalysisPage() {
                 <Badge tone="neutral">{result.notApplicableCount} not applicable</Badge>
               </div>
               <div className="ml-auto">
-                <Button variant="secondary" size="sm" onClick={() => void downloadMissing()}>
+                <Button variant="secondary" size="sm" onClick={() => void downloadMissing()} className="btn-press">
                   <Download size={14} aria-hidden="true" /> Export missing items (CSV)
                 </Button>
               </div>
@@ -303,12 +316,12 @@ export default function GapAnalysisPage() {
               description="This template has no items yet — add requirements when you create the checklist."
             />
           ) : (
-            <div className="overflow-hidden rounded-lg border border-border bg-background">
+            <div className="overflow-hidden rounded-xl border border-border bg-background glass">
               <ul className="divide-y divide-border">
                 {result.items.map((item) => (
-                  <li key={item.key} className="px-5 py-3.5">
+                  <li key={item.key} className="px-6 py-3.5 glass hover-lift">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="min-w-52 flex-1 text-sm font-medium text-ink">{item.label}</span>
+                      <span className="min-w-0 flex-1 break-words text-sm font-medium text-ink lg:min-w-52">{item.label}</span>
                       {!item.required && <Badge tone="neutral">Optional</Badge>}
                       {item.overridden && <Badge tone="accent">Custom status</Badge>}
                       <Badge tone={checklistStatusTone(item.status)}>{checklistStatusLabel(item.status)}</Badge>
@@ -326,13 +339,13 @@ export default function GapAnalysisPage() {
                       ) : (
                         <span className="text-xs text-muted">No match in this case yet</span>
                       )}
-                      <label className="ml-auto flex items-center gap-2 text-xs text-muted">
+                      <label className="flex w-full items-center justify-between gap-2 text-xs text-muted sm:ml-auto sm:w-auto">
                         Set status
                         <Select
                           aria-label={`Set status for ${item.label}`}
                           value={item.status}
                           onChange={(e) => void setOverride(item.key, e.target.value as ChecklistStatus)}
-                          className="h-9 w-44"
+                          className="h-9 w-44 max-w-[65%] sm:max-w-none"
                         >
                           {STATUSES.map((s) => (
                             <option key={s} value={s}>
@@ -347,7 +360,7 @@ export default function GapAnalysisPage() {
               </ul>
             </div>
           )}
-        </div>
+        </motion.div>
       )}
     </>
   );

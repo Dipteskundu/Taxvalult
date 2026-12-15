@@ -185,9 +185,9 @@ function CaseDetail({ caseId }: { caseId: string }) {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
         {/* Left column: facts + documents */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {/* Facts */}
           <Card>
             <h2 className="text-sm font-semibold text-ink">Case details</h2>
@@ -305,7 +305,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
         </div>
 
         {/* Right column: timeline */}
-        <Card className="lg:sticky lg:top-6">
+        <Card className="min-w-0 lg:sticky lg:top-6">
           <div className="flex items-center gap-2">
             <History size={15} className="text-muted" aria-hidden="true" />
             <h2 className="text-sm font-semibold text-ink">Timeline</h2>

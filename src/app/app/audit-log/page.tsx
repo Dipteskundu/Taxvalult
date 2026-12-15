@@ -1,9 +1,5 @@
 'use client';
 
-/**
- * Audit log (SRS FR-LOG-01/03): admin-only, tenant-scoped, read-only view
- * of the append-only trail with filters for action, user and date range.
- */
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollText, ShieldAlert, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { PageHeader } from '@/components/app/page-header';
@@ -11,6 +7,7 @@ import { Badge, Button, Input, Alert, EmptyState, Skeleton } from '@/components/
 import { useAuth } from '@/hooks/use-auth';
 import { api, ApiError } from '@/lib/api-client';
 import type { AuditLogItem, UserListItem } from '@/types';
+import { motion } from 'framer-motion';
 
 function formatAction(action: string): string {
   return action
@@ -66,13 +63,10 @@ export default function AuditLogPage() {
   }, [actionFilter, userFilter, offset]);
 
   useEffect(() => {
-    // Data fetch on mount/filter change; all setState happens after the
-    // network await. Non-admins never read `loading` — their branch returns first.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (isAdmin) void load();
   }, [isAdmin, load]);
 
-  // Member list powers the actor filter (admin only)
   useEffect(() => {
     if (!isAdmin) return;
     (async () => {
@@ -89,7 +83,7 @@ export default function AuditLogPage() {
     return (
       <>
         <PageHeader title="Audit log" />
-        <div className="rounded-lg border border-border bg-background p-8">
+        <div className="rounded-xl border border-border bg-background p-8 glass">
           <div className="flex items-start gap-3.5">
             <ShieldAlert size={22} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
             <div>
@@ -121,13 +115,16 @@ export default function AuditLogPage() {
 
       {error && (
         <div className="mb-5">
-          <Alert tone="error">{error}</Alert>
+          <Alert tone="error" className="glass">{error}</Alert>
         </div>
       )}
 
-      {/* Filters */}
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="min-w-52">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-4 flex flex-wrap items-end gap-3"
+      >
+        <div className="w-full min-w-0 sm:w-auto sm:min-w-52">
           <label htmlFor="audit-action" className="block text-xs font-medium text-muted">
             Action contains
           </label>
@@ -143,7 +140,7 @@ export default function AuditLogPage() {
             className="mt-1 h-10"
           />
         </div>
-        <div className="min-w-48">
+        <div className="w-full min-w-0 sm:w-auto sm:min-w-48">
           <label htmlFor="audit-user" className="block text-xs font-medium text-muted">
             Actor
           </label>
@@ -173,22 +170,26 @@ export default function AuditLogPage() {
               setUserFilter('');
               setOffset(0);
             }}
+            className="btn-press"
           >
             Clear filters
           </Button>
         )}
-      </div>
+      </motion.div>
 
-      {/* Log table */}
-      <div className="overflow-hidden rounded-lg border border-border bg-background">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="overflow-hidden rounded-xl border border-border bg-background glass"
+      >
         {loading ? (
-          <div className="space-y-3 p-5">
+          <div className="space-y-3 p-6">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-10 w-full" />
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="p-6">
+          <div className="p-8">
             <EmptyState
               icon={<ScrollText size={26} />}
               title={hasFilters ? 'No events match these filters' : 'No events yet'}
@@ -200,27 +201,70 @@ export default function AuditLogPage() {
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="space-y-3 p-3 lg:hidden">
+              {items.map((entry) => (
+                <article key={entry.id} className="rounded-xl border border-border bg-background p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 break-words text-sm font-medium text-ink">
+                      {formatAction(entry.action)}
+                    </p>
+                    <time className="shrink-0 text-[11px] text-muted">
+                      {new Date(entry.createdAt).toLocaleDateString()}
+                    </time>
+                  </div>
+                  <dl className="mt-3 grid gap-3 text-xs sm:grid-cols-2">
+                    <div className="min-w-0">
+                      <dt className="text-muted">Actor</dt>
+                      <dd className="mt-0.5 break-words text-ink">
+                        {entry.actor ? (
+                          <>
+                            <span className="block">{entry.actor.name}</span>
+                            <span className="block break-all text-muted">{entry.actor.email}</span>
+                          </>
+                        ) : 'System'}
+                      </dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-muted">Entity</dt>
+                      <dd className="mt-0.5 break-words text-ink">
+                        {entry.entityType ?? '—'}
+                        {entry.entityId ? <span className="block break-all font-mono text-muted">{entry.entityId}</span> : null}
+                      </dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-muted">IP address</dt>
+                      <dd className="mt-0.5 break-all font-mono text-ink">{entry.ip ?? '—'}</dd>
+                    </div>
+                  </dl>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[720px] text-left">
-              <thead className="border-b border-border bg-surface">
+              <thead className="border-b border-border bg-surface/50">
                 <tr className="text-xs font-medium uppercase tracking-wide text-muted">
-                  <th className="px-5 py-3">Time</th>
-                  <th className="px-5 py-3">Action</th>
-                  <th className="px-5 py-3">Actor</th>
-                  <th className="px-5 py-3">Entity</th>
-                  <th className="px-5 py-3">IP</th>
+                  <th className="px-6 py-3">Time</th>
+                  <th className="px-6 py-3">Action</th>
+                  <th className="px-6 py-3">Actor</th>
+                  <th className="px-6 py-3">Entity</th>
+                  <th className="px-6 py-3">IP</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {items.map((entry) => (
-                  <tr key={entry.id} className="text-sm">
-                    <td className="whitespace-nowrap px-5 py-3 text-xs text-muted">
+                  <motion.tr
+                    key={entry.id}
+                    whileHover={{ backgroundColor: 'rgba(255, 92, 0, 0.04)' }}
+                    className="transition-colors duration-150 text-sm"
+                  >
+                    <td className="whitespace-nowrap px-6 py-3 text-xs text-muted">
                       {new Date(entry.createdAt).toLocaleString()}
                     </td>
-                    <td className="px-5 py-3">
+                    <td className="px-6 py-3">
                       <span className="font-medium text-ink">{formatAction(entry.action)}</span>
                     </td>
-                    <td className="px-5 py-3">
+                    <td className="px-6 py-3">
                       {entry.actor ? (
                         <>
                           <p className="text-ink">{entry.actor.name}</p>
@@ -230,7 +274,7 @@ export default function AuditLogPage() {
                         <span className="text-muted">System</span>
                       )}
                     </td>
-                    <td className="px-5 py-3 text-xs text-muted">
+                    <td className="px-6 py-3 text-xs text-muted">
                       {entry.entityType ?? '—'}
                       {entry.entityId ? (
                         <span className="mt-0.5 block max-w-36 truncate font-mono">
@@ -238,18 +282,22 @@ export default function AuditLogPage() {
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-5 py-3 font-mono text-xs text-muted">{entry.ip ?? '—'}</td>
-                  </tr>
+                    <td className="px-6 py-3 font-mono text-xs text-muted">{entry.ip ?? '—'}</td>
+                  </motion.tr>
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
-      </div>
+      </motion.div>
 
-      {/* Pagination */}
       {!loading && total > PAGE_SIZE && (
-        <div className="mt-4 flex items-center justify-between">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        >
           <p className="text-xs text-muted">
             Showing {offset + 1}–{Math.min(offset + PAGE_SIZE, total)} of {total}
           </p>
@@ -259,6 +307,7 @@ export default function AuditLogPage() {
               size="sm"
               disabled={offset === 0}
               onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}
+              className="btn-press"
             >
               <ChevronLeft size={14} aria-hidden="true" />
               Previous
@@ -268,12 +317,13 @@ export default function AuditLogPage() {
               size="sm"
               disabled={offset + PAGE_SIZE >= total}
               onClick={() => setOffset((o) => o + PAGE_SIZE)}
+              className="btn-press"
             >
               Next
               <ChevronRight size={14} aria-hidden="true" />
             </Button>
           </div>
-        </div>
+        </motion.div>
       )}
 
       <p className="mt-4 flex items-start gap-1.5 text-xs leading-relaxed text-muted">

@@ -1,55 +1,80 @@
+'use client';
+
 import Link from 'next/link';
 import { ArrowRight, Search, FileText, MessageSquareQuote, ShieldCheck } from 'lucide-react';
 import { Button, Badge } from '@/components/ui/primitives';
+import { motion } from 'framer-motion';
 
-/**
- * Hero (SRS FR-WEB-05): headline, subheadline, primary + secondary calls to
- * action, and a product preview built from synthetic data (FR-WEB-06).
- */
 export function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-border">
-      <div className="grid-backdrop absolute inset-0" aria-hidden="true" />
-      <div className="container-page relative py-20 text-center lg:py-28">
-        <Badge tone="accent">Built for tax teams in Bangladesh</Badge>
-        <h1 className="mx-auto mt-6 max-w-3xl text-hero font-bold tracking-tight text-ink">
-          Every audit document, one search away.
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-          TaxVault stores your tax evidence in one secure vault, answers questions in natural
-          language with citations to the source, flags missing documents and helps you respond to
-          audit notices — before the deadline.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/register">
-            <Button size="lg">
-              Get started free
-              <ArrowRight size={17} aria-hidden="true" />
-            </Button>
-          </Link>
-          <Link href="/#how-it-works">
-            <Button size="lg" variant="secondary">
-              See how it works
-            </Button>
-          </Link>
-        </div>
-        <p className="mt-4 text-sm text-muted">
-          No credit card required · Synthetic demo data · Not legal or tax advice
-        </p>
-
+    <section className="relative overflow-hidden border-b border-border py-20">
+      <div className="grid-backdrop absolute inset-0 -z-10" aria-hidden="true" />
+      <div className="container-page relative text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <Badge tone="accent">Built for tax teams in Bangladesh</Badge>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+        >
+          <h1 className="mx-auto mt-6 max-w-3xl text-hero font-bold tracking-tight text-ink">
+            Every audit document, one search away.
+          </h1>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        >
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted">
+            TaxVault stores your tax evidence in one secure vault, answers questions in natural
+            language with citations to the source, flags missing documents and helps you respond to
+            audit notices — before the deadline.
+          </p>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+        >
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link href="/register">
+              <Button size="lg" className="btn-press">
+                Get started free
+                <ArrowRight size={17} aria-hidden="true" />
+              </Button>
+            </Link>
+            <Link href="/#how-it-works">
+              <Button size="lg" variant="secondary" className="btn-press">
+                See how it works
+              </Button>
+            </Link>
+          </div>
+          <p className="mt-4 text-sm text-muted">
+            No credit card required · Synthetic demo data · Not legal or tax advice
+          </p>
+        </motion.div>
         <ProductPreview />
       </div>
     </section>
   );
 }
 
-/** Synthetic search + cited-answer preview (FR-WEB-06). */
 function ProductPreview() {
   return (
-    <div className="mx-auto mt-14 max-w-4xl text-left">
-      <div className="overflow-hidden rounded-lg border border-border bg-background shadow-[0_1px_2px_rgba(10,10,10,0.04),0_12px_32px_-12px_rgba(10,10,10,0.12)]">
-        {/* Window chrome */}
-        <div className="flex items-center gap-2 border-b border-border bg-surface px-4 py-2.5">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: 0.4 }}
+      className="mx-auto mt-14 max-w-4xl text-left"
+    >
+      <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-[0_1px_2px_rgba(10,10,10,0.04),0_12px_32px_-12px_rgba(10,10,10,0.12)] glass hover-lift">
+        <div className="flex items-center gap-2 border-b border-border bg-surface/50 px-4 py-2.5">
           <span className="size-2.5 rounded-full bg-border" />
           <span className="size-2.5 rounded-full bg-border" />
           <span className="size-2.5 rounded-full bg-border" />
@@ -59,16 +84,14 @@ function ProductPreview() {
         </div>
 
         <div className="p-5 sm:p-6">
-          {/* Search box */}
-          <div className="flex items-center gap-3 rounded-md border border-border bg-surface px-4 py-3">
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
             <Search size={16} className="shrink-0 text-muted" aria-hidden="true" />
             <span className="truncate text-sm text-ink">
               What contracts support our intercompany service charges for FY2024?
             </span>
           </div>
 
-          {/* Cited answer */}
-          <div className="mt-5 rounded-md border border-border bg-background p-4">
+          <div className="mt-5 rounded-xl border border-border bg-background p-4 glass">
             <div className="flex items-center gap-2 text-xs font-medium text-accent">
               <MessageSquareQuote size={14} aria-hidden="true" />
               Answer with citations
@@ -89,7 +112,6 @@ function ProductPreview() {
               .
             </p>
 
-            {/* Citation chips */}
             <div className="mt-3.5 flex flex-wrap gap-2">
               {[
                 { n: 1, title: 'ICA_Nexus-Dubai_FY2024.pdf', page: 4 },
@@ -98,7 +120,7 @@ function ProductPreview() {
               ].map((c) => (
                 <span
                   key={c.n}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-xs text-muted"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-xs text-muted hover-lift"
                 >
                   <FileText size={12} aria-hidden="true" />
                   [{c.n}] {c.title} · p.{c.page}
@@ -113,6 +135,6 @@ function ProductPreview() {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

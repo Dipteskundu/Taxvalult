@@ -1,10 +1,5 @@
 import Link from 'next/link';
 
-/**
- * TaxVault brand mark: a minimal vault/shield glyph paired with the wordmark.
- * Rendered inline so it inherits currentColor and needs no asset pipeline
- * (SRS FR-UI-10: minimal wordmark and simple mark).
- */
 export function Logo({ size = 28, href = '/', className = '' }: { size?: number; href?: string; className?: string }) {
   const mark = (
     <span className="flex items-center gap-2.5">

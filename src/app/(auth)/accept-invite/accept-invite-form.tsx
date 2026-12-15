@@ -1,9 +1,5 @@
 'use client';
 
-/**
- * Accept invitation (SRS FR-WEB-11): set name + password to join the
- * workspace, then sign straight in.
- */
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -11,17 +7,22 @@ import { Eye, EyeOff } from 'lucide-react';
 import { Button, Field, Input, Alert, Skeleton } from '@/components/ui/primitives';
 import { api, ApiError, setAccessToken } from '@/lib/api-client';
 import type { SessionResponse } from '@/types';
+import { motion } from 'framer-motion';
 
 export default function AcceptInvitePage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-lg border border-border bg-background p-7">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="rounded-xl border border-border bg-surface p-8 sm:p-12 glass"
+        >
           <Skeleton className="h-5 w-24" />
           <Skeleton className="mt-3 h-7 w-52" />
           <Skeleton className="mt-6 h-11 w-full" />
           <Skeleton className="mt-4 h-11 w-full" />
-        </div>
+        </motion.div>
       }
     >
       <AcceptInviteForm />
@@ -81,7 +82,11 @@ function AcceptInviteForm() {
 
   if (!token) {
     return (
-      <div className="rounded-lg border border-border bg-background p-7">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="rounded-xl border border-border bg-surface p-8 sm:p-12 glass"
+      >
         <h1 className="text-subheading font-semibold text-ink">Missing invitation token</h1>
         <p className="mt-2 text-sm text-muted">
           This page needs an invitation link. Ask your organisation admin to invite you again.
@@ -89,12 +94,16 @@ function AcceptInviteForm() {
         <Link href="/login" className="mt-5 inline-block">
           <Button>Go to sign in</Button>
         </Link>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-border bg-background p-7 shadow-[0_1px_2px_rgba(10,10,10,0.04)]">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="rounded-xl border border-border bg-surface p-8 sm:p-12 glass hover-lift"
+    >
       <p className="overline">Invitation</p>
       <h1 className="mt-2 text-subheading font-semibold text-ink">Join your workspace</h1>
       <p className="mt-1.5 text-sm text-muted">
@@ -153,6 +162,6 @@ function AcceptInviteForm() {
           Sign in
         </Link>
       </p>
-    </div>
+    </motion.div>
   );
 }
