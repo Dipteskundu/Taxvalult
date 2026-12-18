@@ -6,30 +6,33 @@ import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Search, Bell, Moon, Sun, UserRound, LogOut, ChevronDown } from 'lucide-react';
 import { Input } from '@/components/ui/primitives';
 import { useAuth } from '@/hooks/use-auth';
-import { getInitialTheme, toggleTheme, type Theme } from '@/lib/theme';
 
-export function AppTopBar({ collapsed = false, onToggleSidebar }: { collapsed?: boolean; onToggleSidebar: () => void }) {
+export interface AppToolbarState {
+  search: string;
+  onSearchChange: (value: string) => void;
+  unread: number;
+  onUnreadChange: (value: number) => void;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
+}
+
+export function AppTopBar({
+  collapsed = false,
+  onToggleSidebar,
+  toolbar,
+}: {
+  collapsed?: boolean;
+  onToggleSidebar: () => void;
+  toolbar: AppToolbarState;
+}) {
   const { user, logout } = useAuth();
   const router = useRouter();
-  const [theme, setThemeState] = useState<Theme>('light');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [unread, setUnread] = useState(0);
-  const [search, setSearch] = useState('');
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const { onUnreadChange } = toolbar;
 
   const sidebarIcon = collapsed ? <ChevronRight size={16} aria-hidden="true" /> : <ChevronLeft size={16} aria-hidden="true" />;
-
-  useEffect(() => {
-    const initial = getInitialTheme();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setThemeState(initial);
-  }, []);
-
-  const handleThemeToggle = () => {
-    const next = toggleTheme(theme);
-    setThemeState(next);
-  };
 
   useEffect(() => {
     if (!user) return;
@@ -37,13 +40,15 @@ export function AppTopBar({ collapsed = false, onToggleSidebar }: { collapsed?: 
       try {
         const res = await fetch('/api/v1/notifications', { credentials: 'include' });
         const data = await res.json();
-        setUnread(Array.isArray(data) ? data.filter((n: { status: string }) => n.status === 'sent').length : 0);
+        onUnreadChange(
+          Array.isArray(data) ? data.filter((n: { status: string }) => n.status === 'sent').length : 0,
+        );
       } catch {
         // ignore
       }
     };
     load();
-  }, [user]);
+  }, [user, onUnreadChange]);
 
   const handleLogout = async () => {
     await logout();
@@ -79,7 +84,7 @@ export function AppTopBar({ collapsed = false, onToggleSidebar }: { collapsed?: 
     .toUpperCase() ?? 'TV';
 
   return (
-    <div className="relative z-40 flex h-14 items-center justify-between gap-2 border-b border-border bg-surface/90 px-3 backdrop-blur-xl sm:px-4 lg:sticky lg:top-0 lg:z-50 lg:h-16 lg:gap-3">
+    <div className="relative z-40 hidden h-14 items-center justify-between gap-2 border-b border-border bg-surface/90 px-3 backdrop-blur-xl sm:px-4 lg:sticky lg:top-0 lg:z-50 lg:flex lg:h-16 lg:gap-3">
       <button
         type="button"
         onClick={onToggleSidebar}
@@ -93,8 +98,8 @@ export function AppTopBar({ collapsed = false, onToggleSidebar }: { collapsed?: 
           <Input
             id="topbar-search"
             type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={toolbar.search}
+            onChange={(e) => toolbar.onSearchChange(e.target.value)}
             placeholder="Search cases, documents…"
             aria-label="Search"
             className="h-10 w-full pl-9 pr-4 rounded-md border border-border text-sm focus:border-accent focus:ring-1 focus:ring-accent"
@@ -105,22 +110,22 @@ export function AppTopBar({ collapsed = false, onToggleSidebar }: { collapsed?: 
         <button
           type="button"
           className="relative inline-flex size-10 items-center justify-center rounded-md border border-border"
-          aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+          aria-label={toolbar.unread > 0 ? `Notifications, ${toolbar.unread} unread` : 'Notifications'}
         >
           <Bell size={20} aria-hidden="true" />
-          {unread > 0 && (
+          {toolbar.unread > 0 && (
             <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-[10px] font-semibold text-white">
-              {unread > 9 ? '9+' : unread}
+              {toolbar.unread > 9 ? '9+' : toolbar.unread}
             </span>
           )}
         </button>
         <button
           type="button"
           className="theme-toggle rounded-full border border-border bg-surface text-ink"
-          onClick={handleThemeToggle}
-          aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          onClick={toolbar.onToggleTheme}
+          aria-label={toolbar.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
         >
-          {theme === 'light' ? (
+          {toolbar.theme === 'light' ? (
             <Moon size={16} className="text-accent" aria-hidden="true" />
           ) : (
             <Sun size={16} className="text-accent" aria-hidden="true" />
