@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
-  Bell,
+  Home,
   FolderOpen,
   FileText,
   Sparkles,
@@ -18,11 +18,17 @@ import {
   Menu,
   X,
   ChevronDown,
+  Search,
+  Bell,
+  Moon,
+  Sun,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Logo } from '@/components/layout/logo';
-import { Badge } from '@/components/ui/primitives';
+import { Badge, Input } from '@/components/ui/primitives';
 import { useAuth } from '@/hooks/use-auth';
 import type { UserRole } from '@/types';
+import type { AppToolbarState } from '@/components/app/app-topbar';
 
 interface NavItem {
   href: string;
@@ -39,6 +45,7 @@ const navItems: NavItem[] = [
   { href: '/app/ask', label: 'Ask', icon: Sparkles },
   { href: '/app/gap-analysis', label: 'Gap analysis', icon: ListChecks },
   { href: '/app/notices', label: 'Notices', icon: Mail },
+  { href: '/', label: 'Return home', icon: Home },
   { href: '/app/admin/users', label: 'People', icon: Users, adminOnly: true },
   { href: '/app/audit-log', label: 'Audit log', icon: ScrollText, adminOnly: true },
 ];
@@ -53,15 +60,18 @@ const roleLabels: Record<UserRole, string> = {
   external_auditor: 'External auditor',
 };
 
-export function AppNav({ collapsed = false }: { collapsed?: boolean }) {
+export function AppNav({ collapsed = false, toolbar }: { collapsed?: boolean; toolbar: AppToolbarState }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarMenuOpen, setSidebarMenuOpen] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const sidebarMenuRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const drawerToggleRef = useRef<HTMLButtonElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const sidebarMenuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -95,6 +105,67 @@ export function AppNav({ collapsed = false }: { collapsed?: boolean }) {
     setMobileMenuOpen(false);
     setSidebarMenuOpen(false);
   }
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+
+    const drawer = drawerRef.current;
+    if (!drawer) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const getFocusableElements = () =>
+      Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled])',
+        ),
+      );
+    getFocusableElements()[0]?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDrawerOpen(false);
+        drawerToggleRef.current?.focus();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const focusable = getFocusableElements();
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) {
+        event.preventDefault();
+        return;
+      }
+
+      if (!drawer.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const onResize = () => {
+      if (window.matchMedia('(min-width: 64rem)').matches) {
+        setDrawerOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -144,7 +215,11 @@ export function AppNav({ collapsed = false }: { collapsed?: boolean }) {
   }
 
   const isActive = (href: string) =>
-    href === '/app' ? pathname === '/app' : pathname.startsWith(href);
+    href === '/'
+      ? pathname === '/'
+      : href === '/app'
+        ? pathname === '/app'
+        : pathname.startsWith(href);
 
   // Desktop sidebar navigation collapses to icons while the brand stays in its header.
   const condensedNav = (
@@ -167,13 +242,9 @@ export function AppNav({ collapsed = false }: { collapsed?: boolean }) {
     </nav>
   );
 
-  const sidebarInner = (
-    <>
-      <div className="flex h-16 items-center border-b border-border px-4">
-        <Logo href="/app" size={26} />        <NotificationBell />
-      </div>
-      {nav}
-      <div className="border-t border-border p-3">
+  const expandedNav = (
+    <nav aria-label="Application" className="flex flex-1 flex-col gap-1 px-3 py-4">
+      {visibleItems.map((item) => (
         <Link
           key={item.href}
           href={item.href}
@@ -221,10 +292,59 @@ export function AppNav({ collapsed = false }: { collapsed?: boolean }) {
     </Link>
   );
 
-  // Mobile drawer — always full content
+  const mobileUtilities = (
+    <div className="space-y-3 border-b border-border p-3">
+      <div className="relative">
+        <Search
+          size={16}
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+          aria-hidden="true"
+        />
+        <Input
+          id="mobile-topbar-search"
+          type="search"
+          value={toolbar.search}
+          onChange={(event) => toolbar.onSearchChange(event.target.value)}
+          placeholder="Search cases, documents…"
+          aria-label="Search"
+          className="h-10 w-full rounded-md border border-border pl-9 pr-4 text-sm focus:border-accent focus:ring-1 focus:ring-accent"
+        />
+      </div>
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          className="relative inline-flex h-10 items-center gap-2 rounded-md border border-border px-3 text-sm text-ink"
+          aria-label={toolbar.unread > 0 ? `Notifications, ${toolbar.unread} unread` : 'Notifications'}
+        >
+          <Bell size={18} aria-hidden="true" />
+          <span>Notifications</span>
+          {toolbar.unread > 0 && (
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-[10px] font-semibold text-white">
+              {toolbar.unread > 9 ? '9+' : toolbar.unread}
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          className="theme-toggle rounded-full border border-border bg-surface text-ink"
+          onClick={toolbar.onToggleTheme}
+          aria-label={toolbar.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+        >
+          {toolbar.theme === 'light' ? (
+            <Moon size={16} className="text-accent" aria-hidden="true" />
+          ) : (
+            <Sun size={16} className="text-accent" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+    </div>
+  );
+
+  // Mobile drawer — full navigation and utility controls
   const drawerSidebar = (
     <>
-      {condensedNav}
+      {mobileUtilities}
+      {expandedNav}
       <div className="border-t border-border p-3">{expandedProfile}</div>
     </>
   );
@@ -243,6 +363,7 @@ export function AppNav({ collapsed = false }: { collapsed?: boolean }) {
     <>
       <div className="sticky top-0 z-50 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface/90 px-3 backdrop-blur-xl sm:px-4 lg:hidden">
         <button
+          ref={drawerToggleRef}
           type="button"
           className="inline-flex size-10 items-center justify-center rounded-md border border-border"
           aria-expanded={drawerOpen}
@@ -252,7 +373,7 @@ export function AppNav({ collapsed = false }: { collapsed?: boolean }) {
         >
           {drawerOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
-        <Logo href="/app" size={26} />        <NotificationBell />
+        <Logo href="/app" size={26} />
         <UserMenu
           ref={mobileMenuRef}
           buttonRef={mobileMenuButtonRef}
@@ -263,14 +384,43 @@ export function AppNav({ collapsed = false }: { collapsed?: boolean }) {
         />
       </div>
 
-      {drawerOpen && (
-        <div
-          id="app-drawer"
-          className="relative z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-surface/90 backdrop-blur-xl lg:hidden"
-        >
-          {drawerSidebar}
-        </div>
-      )}
+      <AnimatePresence>
+        {drawerOpen && (
+          <motion.button
+            key="app-drawer-backdrop"
+            type="button"
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden"
+            aria-hidden="true"
+            tabIndex={-1}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: 'easeOut' }}
+            onClick={() => {
+              setDrawerOpen(false);
+              drawerToggleRef.current?.focus();
+            }}
+          />
+        )}
+
+        {drawerOpen && (
+          <motion.div
+            key="app-drawer-panel"
+            ref={drawerRef}
+            id="app-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Application menu"
+            className="fixed left-3 right-3 top-16 z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-surface shadow-2xl backdrop-blur-xl lg:hidden"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: 'easeOut' }}
+          >
+            {drawerSidebar}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <aside
         className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-surface/90 backdrop-blur-xl lg:flex transition-all duration-300 ${
@@ -397,40 +547,5 @@ const UserMenu = forwardRef<
   );
 });
 
-
-/** Notification bell with unread count (FR-NOTIF-01). */
-function NotificationBell() {
-  const { user } = useAuth();
-  if (!user) return null;
-  const [unread, setUnread] = useState(0);
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const res = await fetch('/api/v1/notifications', {
-          headers: {},
-          credentials: 'include',
-        });
-        const data = await res.json();
-        setUnread(data.filter((n: any) => n.status === 'sent').length);
-      } catch {
-        // ignore
-      }
-    };
-    load();
-  }, [user]);
-  return (
-    <button
-      className="relative inline-flex size-10 items-center justify-center rounded-md border border-border"
-      aria-label={unread > 0 ? 'Notifications, ' + unread + ' unread' : 'Notifications'}
-    >
-      <Bell size={20} aria-hidden="true" />
-      {unread > 0 && (
-        <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-[10px] font-semibold text-white">
-          {unread > 9 ? '9+' : unread}
-        </span>
-      )}
-    </button>
-  );
-}
 
 export default AppNav;
